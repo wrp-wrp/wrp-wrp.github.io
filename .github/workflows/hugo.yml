@@ -1,10 +1,9 @@
-# Move to .github/workflows/ only when the owner resumes deployment.
 name: Check and deploy blog
 on:
   pull_request:
     branches: [master]
   push:
-    branches: [master]
+    branches: [master, design/home-and-writing]
   workflow_dispatch:
 
 permissions:
@@ -20,8 +19,10 @@ jobs:
     env:
       HUGO_VERSION: 0.152.2
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
       - name: Install Hugo Extended
@@ -29,7 +30,7 @@ jobs:
           curl -fsSL -o "$RUNNER_TEMP/hugo.deb" "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.deb"
           sudo dpkg -i "$RUNNER_TEMP/hugo.deb"
       - name: Reuse responsive images
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: resources/_gen/images
           key: photos-${{ env.HUGO_VERSION }}-${{ hashFiles('content/posts/**/*.JPG', 'content/posts/**/*.jpg', 'layouts/_default/_markup/render-image.html') }}
@@ -41,7 +42,7 @@ jobs:
         run: node --test scripts/studio.test.cjs
       - name: Reuse the bundled CMS when only articles changed
         id: cms
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: public/admin
           key: admin-v1-${{ hashFiles('tools/cms/**', 'static/admin/**') }}
@@ -54,14 +55,14 @@ jobs:
         run: node tools/cms/verify-build.mjs
       - name: Upload preview for reviewers
         if: github.event_name == 'pull_request'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: blog-preview
           path: public
           retention-days: 5
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: public
 
@@ -78,4 +79,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
