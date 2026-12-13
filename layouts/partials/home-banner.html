@@ -1,0 +1,8 @@
+{{- /* Both widths keep the same composition. CSS trims the sky and water on wide screens. */ -}}
+{{- $picture := resources.Get (printf "edition/%s.jpg" .id) -}}
+{{- $wide := $picture.Fill "1536x768 Center webp q90" -}}
+{{- $narrow := $picture.Fill "768x384 Center webp q87" -}}
+<img class="home-banner" data-banner="{{ .id }}" alt="" fetchpriority="high"
+     width="{{ $wide.Width }}" height="{{ $wide.Height }}" src="{{ $narrow.RelPermalink }}"
+     srcset="{{ $narrow.RelPermalink }} 768w, {{ $wide.RelPermalink }} 1536w"
+     sizes="(max-width: 860px) 92vw, 768px">

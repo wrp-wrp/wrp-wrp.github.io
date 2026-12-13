@@ -1,0 +1,9 @@
+{{ define "main" }}
+{{ if eq site.Data.sitecopy.edition "timeline" }}
+{{ partial "writing-head.html" (dict "key" "about") }}
+{{ else }}
+<h1 data-copy="about">{{ site.Data.sitecopy.about }}</h1>
+{{ end }}
+<div class="prose about-copy">{{ .Content }}</div>
+{{ partial "contact.html" . }}
+{{ end }}

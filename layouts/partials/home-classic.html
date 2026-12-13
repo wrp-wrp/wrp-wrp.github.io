@@ -1,0 +1,22 @@
+{{ $posts := . }}
+{{ $copy := site.Data.sitecopy }}
+<section class="recent" aria-labelledby="posts">
+  <div class="page-heading">
+    <h1 id="posts" data-copy="recent">{{ $copy.recent }}</h1>
+    <a class="all-posts" href="{{ "archive/" | relURL }}"><span data-copy="allposts">{{ $copy.allposts }}</span> {{ partial "icon.html" "arrow-right" }}</a>
+  </div>
+  <p class="blog-note" data-copy="headline">{{ $copy.headline }}</p>
+  <ul class="post-list">
+    {{ range $posts }}
+    <li class="post-row">
+      <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
+      <div class="post-row-copy" lang="{{ (partial "post-language.html" .).tag }}">
+        <a class="post-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
+        {{ with .Params.summary }}<p class="post-summary">{{ . | markdownify | plainify | truncate 140 }}</p>{{ end }}
+      </div>
+    </li>
+    {{ else }}
+    <li class="muted">No posts yet.</li>
+    {{ end }}
+  </ul>
+</section>

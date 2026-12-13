@@ -1,51 +1,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-
-{{/* Head start hook */}}
-{{ partial "functions/get_hook.html" (dict "hook" "head_start" "context" .) }}
-
-{{ $faviconPath := (.Site.Params.faviconPath | default "" | absURL) }}
-
-<link rel="icon" type="image/x-icon" href="{{ urls.JoinPath $faviconPath "favicon.ico" }}">
-<link rel="icon" type="image/png" sizes="16x16" href="{{ urls.JoinPath $faviconPath "favicon-16x16.png" }}">
-<link rel="icon" type="image/png" sizes="32x32" href="{{ urls.JoinPath $faviconPath "favicon-32x32.png" }}">
-<link rel="icon" type="image/png" sizes="192x192" href="{{ urls.JoinPath $faviconPath "android-chrome-192x192.png" }}">
-<link rel="apple-touch-icon" sizes="180x180" href="{{ urls.JoinPath $faviconPath "apple-touch-icon.png" }}">
-
-{{ with .OutputFormats.Get "rss" -}}
-{{ printf `
-<link rel=%q type=%q href=%q title=%q>` .Rel .MediaType.Type .Permalink site.Title | safeHTML }}
+<meta name="color-scheme" content="light dark">
+<script>
+  {{ if eq site.Data.sitecopy.edition "timeline" }}
+  document.documentElement.dataset.themeKey = "journal.timeline.theme";
+  document.documentElement.dataset.theme = "dark";
+  {{ end }}
+  try {
+    const saved = localStorage.getItem(document.documentElement.dataset.themeKey || "journal.theme");
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+  } catch {}
+</script>
+<title>{{ if .IsHome }}{{ site.Data.sitecopy.brand }}{{ else if eq .Layout "resume" }}{{ .Title }} · {{ site.Data.sitecopy.resume }}{{ else if eq .Layout "about" }}{{ site.Data.sitecopy.about }} · {{ site.Params.homeAuthorName }}{{ else }}{{ .Title }} · {{ site.Data.sitecopy.brand }}{{ end }}</title>
+<meta name="description" content="{{ or .Description .Params.summary site.Params.description | plainify | truncate 160 }}">
+<link rel="canonical" href="{{ if eq .RelPermalink ("posts/" | relURL) }}{{ "archive/" | absURL }}{{ else }}{{ .Permalink }}{{ end }}">
+<link rel="icon" type="image/jpeg" href="{{ site.Params.homeAvatarPath | relURL }}">
+{{ if eq site.Data.sitecopy.edition "timeline" }}
+<link rel="preload" href="{{ "vendor/inter-normal.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+{{ else }}
+<link rel="preload" href="{{ "vendor/source-sans-3.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+{{ if ne .Layout "studio" }}<link rel="preload" href="{{ "vendor/source-serif-4.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>{{ end }}
 {{ end }}
-
-{{- $description := or .Description .Params.summary .Summary site.Params.description | plainify | htmlUnescape -}}
-<meta name="description" content="{{ $description | replaceRE `\s+` ` ` | strings.TrimSpace | truncate 160 }}">
-
-{{ if .Param "fediverse" }}
-<meta name="fediverse:creator" content="{{ .Params.Fediverse }}">
+{{ $style := resources.Get "css/journal.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $style.RelPermalink }}" integrity="{{ $style.Data.Integrity }}">
+{{ if not (in (slice "about" "resume") .Layout) }}<link rel="alternate" type="application/rss+xml" title="{{ site.Data.sitecopy.brand }} posts" href="{{ "posts/index.xml" | relURL }}">{{ end }}
+{{ if or hugo.IsServer (eq site.Data.sitecopy.edition "timeline") }}
+  {{ $frame := resources.Get "css/folio.css" | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ $frame.RelPermalink }}" integrity="{{ $frame.Data.Integrity }}">
+  {{ $twigs := resources.Get "js/twigs.js" | minify | fingerprint }}
+  <script src="{{ $twigs.RelPermalink }}" integrity="{{ $twigs.Data.Integrity }}" defer></script>
 {{ end }}
-
-<title>
-    {{ if .IsHome }}
-    {{ site.Title }}
-    {{ else }}
-    {{ printf "%s | %s" .Title site.Title }}
-    {{ end }}
-</title>
-
-<link rel="canonical" href="{{ .Permalink }}" />
-
-{{ template "partials/opengraph.html" . }}
-
-{{ partialCached "head/css.html" . }}
-{{ partialCached "head/js.html" . }}
-
-{{ if hugo.IsProduction }}
-{{ template "_internal/google_analytics.html" . }}
-
-{{ if .Site.Params.umami.enable }}
-{{ partial "umami.html" . }}
+{{ if eq .Layout "studio" }}
+  {{ $editorStyle := resources.Get "css/studio.css" | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ $editorStyle.RelPermalink }}" integrity="{{ $editorStyle.Data.Integrity }}">
+  <meta name="robots" content="noindex,nofollow">
 {{ end }}
-{{ end }}
-
-{{/* Head end hook */}}
-{{ partial "functions/get_hook.html" (dict "hook" "head_end" "context" .) }}

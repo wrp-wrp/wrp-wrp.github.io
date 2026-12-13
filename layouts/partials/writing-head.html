@@ -1,0 +1,12 @@
+{{- $copy := site.Data.sitecopy -}}
+<header class="writing-head">
+  <div>
+    {{ if .tag }}
+      <h1 class="term-name">#{{ .tag }}</h1>
+    {{ else }}
+      <h1 data-copy="{{ .key }}">{{ index $copy .key }}</h1>
+    {{ end }}
+  </div>
+  {{ $landscape := resources.Get "edition/lake.svg" | fingerprint }}
+  <img class="lake" alt="" width="620" height="152" src="{{ $landscape.RelPermalink }}">
+</header>

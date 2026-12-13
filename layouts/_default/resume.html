@@ -1,0 +1,14 @@
+{{ define "main" }}
+{{ $copy := site.Data.sitecopy }}
+<section class="overview" aria-labelledby="profile-name">
+  <img class="portrait" src="{{ site.Params.homeAvatarPath | relURL }}" alt="" width="160" height="160">
+  <div class="intro">
+    <h1 id="profile-name">{{ .Title }}</h1>
+    <p data-copy="intro">{{ $copy.intro }}</p>
+    <p data-copy="research">{{ $copy.research }}</p>
+    {{ partial "contact.html" . }}
+  </div>
+</section>
+{{ partial "publications.html" . }}
+<div class="prose resume-body" id="post-content">{{ .Content }}</div>
+{{ end }}

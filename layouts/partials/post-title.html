@@ -1,0 +1,7 @@
+{{- /* Give list and reading views the same break point between a title and a short subtitle. */ -}}
+{{- $parts := split . "：" -}}
+{{- if and (eq (len $parts) 2) (le (strings.RuneCount (index $parts 1)) 14) -}}
+  <span class="title-phrase">{{ index $parts 0 }}：</span><wbr><span class="title-phrase">{{ index $parts 1 }}</span>
+{{- else -}}
+  {{ . }}
+{{- end -}}

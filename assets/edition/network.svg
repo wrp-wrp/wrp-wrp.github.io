@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300">
+<defs>
+<pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#dcefd0" opacity=".18"/></pattern>
+<g id="box"><path fill="#cbead4" d="M0-28l48 28-48 28-48-28Z"/><path fill="#67b6a6" d="M0 28v21l-48-28V0Z"/><path fill="#207373" d="M0 28v21l48-28V0Z"/><path d="M9 33l20-12m4-2 6-4" fill="none" stroke="#e6fdd3" stroke-width="3"/></g>
+</defs>
+<rect width="600" height="300" fill="#0b4146"/><rect width="600" height="300" fill="url(#grid)"/>
+<path stroke="#9cceb0" stroke-width="2" fill="none" d="M0 32l148 85v42l131 76v80M82 0l143 82v36l169 98v40l84 50M260 0l100 57v64l165 94 75-42M480 0v43l120 70M0 298l151-87v-44l135-78 101-58V0M123 300l177-102 38 21L600 68M60 0v91L0 125M289 300l251-145v-36L600 85"/>
+<g stroke="#e2fee4" stroke-width="4" fill="none"><path d="M112 138l165 96 178-103L277 28Z"/><path d="M277 133l87 51"/></g>
+<use href="#box" x="125" y="115"/><use href="#box" x="285" y="37"/><use href="#box" x="457" y="112"/><use href="#box" x="278" y="212"/>
+<path d="M280 94l54 31-54 31-54-31z" fill="#ffbb64"/><path d="M226 125v21l54 31v-21Z" fill="#dc8540"/><path d="M334 125v21l-54 31v-21Z" fill="#b65b31"/>
+<path fill="#ffbe69" d="M198 67l10 6-10 6-10-6zm182 102 10 6-10 6-10-6zm-190 6 10 6-10 6-10-6zm186-98 10 6-10 6-10-6z"/>
+</svg>

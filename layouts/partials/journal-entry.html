@@ -1,0 +1,7 @@
+{{- $lang := partial "post-language.html" . -}}
+<li class="post-row" data-tags="{{ .Params.tags | default slice | jsonify }}" data-url="{{ .RelPermalink }}">
+  <div class="post-row-copy" lang="{{ $lang.tag }}">
+    <a class="post-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
+  </div>
+  <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2" }}</time>
+</li>

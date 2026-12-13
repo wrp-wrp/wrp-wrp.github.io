@@ -1,0 +1,4 @@
+{{- /* Keep the public script URL stable until its source changes. */ -}}
+{{- $path := printf "js/%s.js" . -}}
+{{- $version := readFile (printf "static/%s" $path) | sha256 | first 12 -}}
+<script src="{{ $path | relURL }}?v={{ $version }}" defer></script>

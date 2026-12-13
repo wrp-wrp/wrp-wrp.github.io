@@ -1,57 +1,32 @@
-{{/* Editorial masthead — keeps search and theme controls compact. */}}
-
-<div class="header">
-
-    {{ if or (not (.Param "hideHeader")) .IsHome }}
-
-    <p class="header-title">
-        <a href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>
-    </p>
-
-    <nav class="header-menu" aria-label="Main navigation">
-        {{ $currentPage := . }}
-        {{ with site.Params.menu }}
-        {{ range . }}
-        {{ $active := eq $currentPage.RelPermalink (.url | relURL) }}
-        {{ if and (ne .url "/") (hasPrefix $currentPage.RelPermalink .url) }}{{ $active = true }}{{ end }}
-        <p class="small {{ if $active }}bold{{ end }}">
-            <a href="{{ .url }}" {{ if $active }}aria-current="page"{{ end }} {{ if and (isset . "newTab") .newTab }}target="_blank" rel="noopener noreferrer"{{ end }}>
-                {{ .name | title }}
-            </a>
-        </p>
+{{ $copy := site.Data.sitecopy }}
+<header class="site-header">
+  <div class="header-inner">
+    <a class="wordmark" data-copy="brand" href="{{ site.Home.RelPermalink }}" aria-label="{{ $copy.brand }} home"{{ if and .IsHome (not (in $copy.navigation "home")) }} aria-current="page"{{ end }}>{{ $copy.brand }}</a>
+    {{ if eq .Layout "studio" }}
+      <button id="site-open" class="pick-post" type="button">主页与导航</button>
+      <button id="pick-post" class="pick-post" type="button">站内选文</button>
+    {{ else }}
+      {{ $paths := partial "nav-paths.html" . }}
+      {{ $active := "" }}
+      {{ if .IsHome }}{{ $active = "home" }}
+      {{ else if or (eq .Section "posts") (eq .Layout "archive") }}{{ $active = "archive" }}
+      {{ else if eq .Section "tags" }}{{ $active = "tags" }}
+      {{ else }}{{ range $key, $path := $paths }}{{ if eq $.RelPermalink $path }}{{ $active = $key }}{{ end }}{{ end }}
+      {{ end }}
+      {{ if and (eq $active "about") (not (in $copy.navigation "about")) }}{{ $active = "resume" }}{{ end }}
+      <nav class="primary-nav" aria-label="Main">
+        {{ range $key := $copy.navigation }}
+          {{ with index $paths $key }}
+          <a href="{{ . }}" data-copy="{{ $key }}"{{ if eq $active $key }} aria-current="page"{{ end }}>{{ index $copy $key }}</a>
+          {{ end }}
         {{ end }}
-        {{ end }}
-    </nav>
-
-    <div class="header-tools">
-        <button id="search-trigger" class="search-trigger" aria-label="Search posts" aria-haspopup="dialog" aria-controls="search-modal">
-            <span>search</span>
-            <span class="kbd">/</span>
-        </button>
-        <button id="theme-toggle" class="theme-switch-btn" aria-label="Switch theme" title="Switch theme">
-            <span id="theme-toggle-icon">paper</span>
-        </button>
-    </div>
-
+      </nav>
     {{ end }}
-
-</div>
-
-{{/* Search modal */}}
-<dialog id="search-modal" class="search-modal" aria-labelledby="search-title" data-pagefind-base="{{ "pagefind/" | relURL }}">
-    <div class="search-panel">
-        <div class="search-panel-header">
-            <h2 id="search-title">Search posts</h2>
-            <button id="search-close" class="search-close" type="button" aria-label="Close search">Close <span class="kbd" aria-hidden="true">Esc</span></button>
-        </div>
-        <p id="search-status" class="search-status" role="status" hidden>Loading search…</p>
-        <div id="pagefind-search"></div>
-        <div class="search-panel-empty" id="search-fallback" role="status" hidden>
-            <p>Search is temporarily unavailable. You can browse all posts or try again.</p>
-            <div class="search-fallback-actions">
-                <a href="{{ "posts/" | relURL }}">Browse all posts</a>
-                <button id="search-retry" type="button">Try again</button>
-            </div>
-        </div>
+    <div class="nav-actions">
+      <button id="theme-toggle" class="icon-button" type="button" aria-label="Dark mode" hidden>{{ partial "icon.html" "moon" }}{{ partial "icon.html" "sun" }}</button>
+      {{ if eq .Layout "studio" }}
+        <button id="github-open" class="write-link" type="button" aria-label="连接 GitHub">{{ partial "icon.html" "github" }}<span>连接 GitHub</span></button>
+      {{ end }}
     </div>
-</dialog>
+  </div>
+</header>

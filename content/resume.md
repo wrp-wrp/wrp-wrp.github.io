@@ -1,16 +1,11 @@
 +++
-title = "Resume"
-description = "rprp's education, database research, systems projects, competitive programming awards, and teaching experience."
+contentLanguage = "en"
+title = "Ruipeng Wan"
+layout = "resume"
+description = "Ruipeng Wan’s education, publications, database research, systems projects, and competitive programming awards."
 date = 2025-11-27
 draft = false
 +++
-
-# wrp-wrp
-
-**Undergraduate Student, CS (Turing Class) @ HUST**  
-[GitHub](https://github.com/wrp-wrp) | [Email](mailto:rprp@hust.edu.cn)
-
----
 
 ## Education
 
@@ -27,7 +22,7 @@ Vector Search, Cloud Storage, Database Systems.
 **Research Intern** | *Database Group (Prof. Shuhao Zhang), HUST*  
 *Nov. 2024 – Present*
 - Investigating **ANNS in streaming scenarios**, including recall degradation caused by data distribution shifts.
-- Contributed to **CandorBench**, a benchmark paper on streaming vector search (5th Author, accepted to **SIGMOD**).
+- Contributed to [CANDOR-Bench](https://doi.org/10.1145/3786630), a benchmark for streaming vector search accepted at **SIGMOD 2026**.
 - Worked on graph-based ANNS optimization to address high update overhead and connectivity issues.
 - Developed high-performance C++ systems for vector stream processing.
 
@@ -48,14 +43,6 @@ Vector Search, Cloud Storage, Database Systems.
 *July 2025 – Aug. 2025*
 - Course: AI for Finance.
 - Developed an automated currency exchange system. Achieved **A+** grade.
-
-**Lecturer** | *Luogu (Leading OJ Platform in China)*  
-*June 2023 – Present*
-- Lecturer for the "Provincial Team Selection Plan", teaching advanced algorithms to high school Olympiad contestants.
-
-**Technical Committee Member** | *Hubei Computer Society (NOI)*  
-*Nov. 2023 – Present*
-- Organizing provincial algorithm contests and maintaining the Linux-based proctoring system.
 
 ## Honors & Awards
 

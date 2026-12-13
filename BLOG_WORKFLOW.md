@@ -1,4 +1,4 @@
-# 本地写博客并部署上线全流程
+# 本地写作与推送
 
 本文档对应脚本：`scripts/blog-workflow.sh`。
 
@@ -10,7 +10,7 @@
 cd /Users/rprp/Github-local/wrp-wrp.github.io
 ```
 
-2. 初始化主题子模块：
+2. 仅在查看旧版主题时初始化子模块：
 
 ```bash
 scripts/blog-workflow.sh init
@@ -43,7 +43,7 @@ scripts/blog-workflow.sh new anns-notes
 2. 本地预览（包含草稿）：
 
 ```bash
-scripts/blog-workflow.sh serve
+scripts/blog-workflow.sh serve --drafts
 ```
 
 浏览器打开：`http://localhost:1313/`
@@ -56,9 +56,9 @@ scripts/blog-workflow.sh build
 
 `docs/` 是文档目录（设计稿、维护笔记），不是构建输出。
 
-## 3. 一键发布上线
+## 3. 构建并推送
 
-仓库当前部署逻辑：推送到 `master` 分支会触发 GitHub Actions（`.github/workflows/hugo.yml`）并发布到 GitHub Pages。
+自动部署已暂停。下方命令仍会提交并推送白名单内的改动，请先查看 git status。恢复步骤见 .github/disabled-workflows/README.md。
 
 执行一键发布：
 

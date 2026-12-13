@@ -1,0 +1,9 @@
+{{- $copy := site.Data.sitecopy -}}
+{{ if or hugo.IsServer (eq $copy.edition "timeline") }}
+  <span class="timeline-social">
+    {{ if not (in (slice "resume" "about") .Layout) }}
+      <a class="icon-button" href="{{ site.Params.homeGithub }}" aria-label="{{ $copy.github }}" title="{{ $copy.github }}" data-icon-label="github">{{ partial "icon.html" "github" }}</a>
+    {{ end }}
+    <a class="icon-button" href="{{ "posts/index.xml" | relURL }}" aria-label="{{ $copy.rss }}" title="{{ $copy.rss }}" data-icon-label="rss">{{ partial "icon.html" "rss" }}</a>
+  </span>
+{{ end }}

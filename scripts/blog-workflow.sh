@@ -30,6 +30,8 @@ PUBLISH_PATHS=(
   WRITING_WORKFLOW.md
   hugo.toml
   inbox.md
+  start-blog.cmd
+  start-writing.cmd
 )
 
 log() {
@@ -72,8 +74,8 @@ Commands:
   serve          Run local dev server (no drafts by default; matches live site).
                  Pass --drafts / --future / --all to include them.
   build          Build static files (default: ./public, optional: ./docs)
-  build-search   Build site + run pagefind to generate search index in public/pagefind/
-  publish        Build, commit, and push. GitHub Actions deploys automatically on push
+  build-search   Build site with the Hugo full-text index (public/posts/index.json)
+  publish        Build, commit, and push. Deployment depends on the Pages workflow
   stats          Regenerate tools/data.js (post stats, tag counts, inbox)
   dashboard      Regenerate stats and open tools/dashboard.html in default browser
   drafts         List posts with draft = true (paths + word counts)
@@ -112,16 +114,11 @@ run_doctor() {
 
   if [[ -f ".github/workflows/hugo.yml" ]]; then
     log "Deploy workflow exists: .github/workflows/hugo.yml"
+  elif [[ -f ".github/disabled-workflows/hugo.yml" ]]; then
+    log "Pages deployment paused. Commits will only update GitHub."
   else
-    die "Missing deploy workflow: .github/workflows/hugo.yml"
+    log "No Pages workflow found."
   fi
-
-  if [[ -d "themes/typo" ]]; then
-    log "Theme found: themes/typo"
-  else
-    log "Theme folder missing. Run: scripts/blog-workflow.sh init"
-  fi
-
   log "Current branch: $(git rev-parse --abbrev-ref HEAD)"
 }
 
@@ -246,7 +243,7 @@ run_publish() {
 
   git commit -m "${message}"
   git push origin "${current_branch}"
-  log "Push completed. GitHub Actions will deploy the site."
+  log "Push completed. Check the Pages workflow before assuming this is live."
 }
 
 run_stats() {
@@ -449,17 +446,7 @@ run_build_search() {
   need_cmd hugo
   to_repo_root
   hugo --minify
-  log "Hugo build complete. Running pagefind…"
-  if command -v pagefind >/dev/null 2>&1; then
-    pagefind --site public
-  else
-    if command -v npx >/dev/null 2>&1; then
-      npx -y pagefind --site public
-    else
-      die "Missing both 'pagefind' and 'npx'. Install one of them. (npm i -g pagefind)"
-    fi
-  fi
-  log "Search index: public/pagefind/"
+  log "Search index: public/posts/index.json"
 }
 
 main() {

@@ -5,6 +5,7 @@ math = true
 title = '计算机网络复习笔记'
 summary = '从网络分层到协议与性能指标，整理计算机网络的核心概念、公式和易混淆点。'
 summary_en = 'A layer-by-layer guide to network protocols, performance formulas, and common pitfalls, with diagrams and worked examples.'
+journalCategory = "course"
 contentLanguage = 'zh-CN'
 tags = ['计算机网络', '课程笔记']
 +++
@@ -73,7 +74,7 @@ $$ d_{nodal} = d_{proc} + d_{queue} + d_{trans} + d_{prop} $$
 *   **NRZI (Inverted)**：电平翻转代表 1，电平保持代表 0。
 *   **缺点**：存在直流分量；缺乏同步能力（连续的 0 或 1 会导致时钟漂移）。
 
-<svg width="320" height="80" xmlns="http://www.w3.org/2000/svg" style="background:#f9f9f9; border:1px solid #ddd; border-radius:4px;">
+<svg width="320" height="80" viewBox="0 0 320 80" xmlns="http://www.w3.org/2000/svg" style="background:#f9f9f9; border:1px solid #ddd; border-radius:4px;">
   <!-- Grid -->
   <line x1="10" y1="40" x2="310" y2="40" stroke="#ccc" stroke-dasharray="4" />
   <line x1="60" y1="10" x2="60" y2="70" stroke="#eee" />
@@ -105,7 +106,7 @@ $$ d_{nodal} = d_{proc} + d_{queue} + d_{trans} + d_{prop} $$
     *   **频带利用率低**：信号频率是数据率的 2 倍。
 *   **应用**：10BASE-T 以太网。
 
-<svg width="320" height="80" xmlns="http://www.w3.org/2000/svg" style="background:#f9f9f9; border:1px solid #ddd; border-radius:4px;">
+<svg width="320" height="80" viewBox="0 0 320 80" xmlns="http://www.w3.org/2000/svg" style="background:#f9f9f9; border:1px solid #ddd; border-radius:4px;">
   <!-- Grid -->
   <line x1="10" y1="40" x2="310" y2="40" stroke="#ccc" stroke-dasharray="4" />
   <line x1="60" y1="10" x2="60" y2="70" stroke="#eee" />
@@ -135,7 +136,7 @@ $$ d_{nodal} = d_{proc} + d_{queue} + d_{trans} + d_{prop} $$
     *   **抗干扰性更强**：利用电平跳变的相对关系而非绝对极性来表示数据。
 *   **应用**：令牌环网 (Token Ring)。
 
-<svg width="320" height="80" xmlns="http://www.w3.org/2000/svg" style="background:#f9f9f9; border:1px solid #ddd; border-radius:4px;">
+<svg width="320" height="80" viewBox="0 0 320 80" xmlns="http://www.w3.org/2000/svg" style="background:#f9f9f9; border:1px solid #ddd; border-radius:4px;">
   <!-- Grid -->
   <line x1="10" y1="40" x2="310" y2="40" stroke="#ccc" stroke-dasharray="4" />
   <line x1="60" y1="10" x2="60" y2="70" stroke="#eee" />
@@ -168,7 +169,7 @@ $$ d_{nodal} = d_{proc} + d_{queue} + d_{trans} + d_{prop} $$
 *   **规则**：**0** 为零电平；**1** 为正负电平交替（例如：+V, -V, +V...）。
 *   **特点**：无直流分量，但连续的 0 仍可能导致同步丢失（需配合扰码技术如 HDB3）。
 
-<svg width="320" height="80" xmlns="http://www.w3.org/2000/svg" style="background:#f9f9f9; border:1px solid #ddd; border-radius:4px;">
+<svg width="320" height="80" viewBox="0 0 320 80" xmlns="http://www.w3.org/2000/svg" style="background:#f9f9f9; border:1px solid #ddd; border-radius:4px;">
   <!-- Grid -->
   <line x1="10" y1="40" x2="310" y2="40" stroke="#ccc" stroke-dasharray="4" />
   <line x1="60" y1="10" x2="60" y2="70" stroke="#eee" />

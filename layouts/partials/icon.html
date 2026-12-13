@@ -1,0 +1,3 @@
+{{- with resources.Get (printf "icons/%s.svg" .) -}}
+  {{- replace .Content "<svg" "<svg aria-hidden=\"true\" focusable=\"false\"" | safeHTML -}}
+{{- else -}}{{ errorf "Missing icon %s" . }}{{- end -}}

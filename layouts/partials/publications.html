@@ -1,0 +1,18 @@
+{{ with site.Data.publications.papers }}
+<section class="papers" aria-labelledby="publications">
+  <h2 id="publications" data-copy="publications">{{ site.Data.sitecopy.publications }}</h2>
+  {{ range . }}
+  <article class="paper">
+    <div class="paper-venue">{{ .venue }}{{ with .status }}<small>{{ . }}</small>{{ end }}</div>
+    <div class="citation">
+      <h3>{{ if and .paper_url (ne site.Data.sitecopy.edition "timeline") }}<a href="{{ .paper_url }}">{{ .title }}</a>{{ else }}{{ .title }}{{ end }}</h3>
+      <p>{{ range $index, $name := .authors }}{{ if $index }}, {{ end }}{{ if eq $name site.Params.homeAuthorName }}<strong>{{ $name }}</strong>{{ else }}{{ $name }}{{ end }}{{ end }}</p>
+      <div class="paper-links">
+        {{ with .paper_url }}<a href="{{ . }}" data-copy="paper">{{ site.Data.sitecopy.paper }}</a>{{ end }}
+        {{ with .code_url }}<a href="{{ . }}" data-copy="code">{{ site.Data.sitecopy.code }}</a>{{ end }}
+      </div>
+    </div>
+  </article>
+  {{ end }}
+</section>
+{{ end }}

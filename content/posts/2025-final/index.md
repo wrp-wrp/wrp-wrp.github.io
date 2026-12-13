@@ -4,8 +4,10 @@ draft = false
 hidden = false
 math = true
 title = '2025 Summary'
+journalCategory = "life"
+tags = ["Year in review", "ICPC"]
 contentLanguage = 'en'
-summary = "Summary for rp's 2025 "
+summary = "Captaining the ACM team, hosting the Wuhan Invitational, and getting started in database research."
 +++
 
 Recently, I've noticed myself changing quite a bit after every semester, though I can't quite figure out why. To understand better, I need to start writing down what's been happening in my life.

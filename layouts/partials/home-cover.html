@@ -1,0 +1,16 @@
+{{- $slug := partial "post-slug.html" . -}}
+{{- $image := .Resources.GetMatch "cover.*" -}}
+{{- with .Params.cover }}{{ $image = $.Resources.Get . }}{{ end -}}
+{{- if not $image -}}
+  {{- with index site.Data.homecovers.photos $slug }}{{ $image = $.Resources.Get . }}{{ end -}}
+{{- end -}}
+{{- if and $image (in (slice "jpeg" "png" "webp") $image.MediaType.SubType) -}}
+  {{- $large := $image.Fit "1200x1000 webp q84" -}}
+  {{- $small := $image.Fit "600x500 webp q82" -}}
+  <img alt="" width="{{ $large.Width }}" height="{{ $large.Height }}" src="{{ $small.RelPermalink }}"
+       srcset="{{ $small.RelPermalink }} {{ $small.Width }}w, {{ $large.RelPermalink }} {{ $large.Width }}w" sizes="(max-width: 640px) 92vw, 510px">
+{{- else -}}
+  {{- $style := index site.Data.homecovers.illustrations $slug | default (index (slice "ridge" "vectors" "network") (mod (hash.FNV32a $slug) 3)) -}}
+  {{- $art := resources.Get (printf "edition/%s.svg" $style) | fingerprint -}}
+  <img alt="" width="600" height="300" src="{{ $art.RelPermalink }}">
+{{- end -}}

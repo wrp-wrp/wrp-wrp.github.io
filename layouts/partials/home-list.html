@@ -1,0 +1,7 @@
+{{- if eq .edition "timeline" -}}
+  {{ partial "home-timeline.html" .posts }}
+{{- else if in (slice "magazine" "notebook" "gallery") .edition -}}
+  {{ partial "home-edition.html" (dict "edition" .edition "posts" (first 8 .posts)) }}
+{{- else -}}
+  {{ partial "home-classic.html" (first 8 .posts) }}
+{{- end -}}

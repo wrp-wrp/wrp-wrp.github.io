@@ -1,0 +1,5 @@
+{{- $index := dict -}}
+{{- range where (where site.RegularPages "Section" "posts") "Params.hidden" "ne" true -}}
+  {{- $index = merge $index (dict .RelPermalink (printf "%s %s" (default "" .Params.summary) .Plain | htmlUnescape | replaceRE "\\s+" " ")) -}}
+{{- end -}}
+{{- $index | jsonify -}}

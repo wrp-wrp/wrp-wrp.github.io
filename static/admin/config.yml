@@ -5,7 +5,7 @@ backend:
 
 site_url: https://wrp-wrp.github.io
 display_url: https://wrp-wrp.github.io
-logo_url: https://wrp-wrp.github.io/favicon-32x32.png
+logo_url: https://wrp-wrp.github.io/images/home-avatar.jpg
 
 publish_mode: simple
 
@@ -26,13 +26,13 @@ collections:
     public_folder: ""
     format: toml-frontmatter
     slug: "{{slug}}"
-    summary: "{{title}} · {{year}}-{{month}}-{{day}}"
+    summary: "{{title}}"
     sortable_fields: [date, title]
     view_filters:
       - label: 草稿
         field: draft
         pattern: true
-      - label: 已发布
+      - label: 非草稿
         field: draft
         pattern: false
     fields:

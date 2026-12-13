@@ -1,0 +1,12 @@
+{{ $copy := site.Data.sitecopy }}
+<nav class="contact" aria-label="Profile and contact">
+  <a data-copy="email" data-print="{{ site.Params.homeEmail }}" href="{{ site.Params.homeEmail | printf "mailto:%s" }}">{{ $copy.email }}</a>
+  <a data-copy="github" data-print="{{ site.Params.homeGithub }}" href="{{ site.Params.homeGithub }}">{{ $copy.github }}</a>
+  {{ if and site.Data.publications.papers (ne .Layout "resume") }}<a data-copy="publications"{{ if in $copy.navigation "publications" }} hidden{{ end }} href="{{ "resume/" | relURL }}#publications">{{ $copy.publications }}</a>{{ end }}
+  {{ if eq .Layout "resume" }}
+    <a data-copy="about"{{ if in $copy.navigation "about" }} hidden{{ end }} href="{{ "about/" | relURL }}">{{ $copy.about }}</a>
+    <button type="button" id="print-resume" aria-label="Print / Save PDF" hidden><span>Print / Save </span>PDF</button>
+  {{ else }}
+    <a data-copy="resume"{{ if in $copy.navigation "resume" }} hidden{{ end }} href="{{ "resume/" | relURL }}">{{ $copy.resume }}</a>
+  {{ end }}
+</nav>

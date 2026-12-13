@@ -1,7 +1,8 @@
 baseURL = 'https://wrp-wrp.github.io/'
-languageCode = 'en-us'
-title = "rprp's blog"
-theme = 'typo'
+languageCode = 'en'
+hasCJKLanguage = true
+timeZone = 'Asia/Shanghai'
+title = "rprp"
 math = true
 
 # Set a real measurement ID here to enable analytics.
@@ -11,85 +12,12 @@ googleAnalytics = ""
 tag = 'tags'
 
 [params]
-# Meta description
-description = "Research notes on vector search, cloud storage, and database systems, alongside algorithms and course notes by rprp, a computer science student at HUST."
+description = "Notes on computer systems, programming, and life."
 toc = true
-
-# Appearance settings
-theme = 'auto'
-colorPalette = 'default'
-hideHeader = false
-
-# Intro on main page, content is markdown
-homeIntroTitle = 'rprp'
-homeAuthorName = 'Ruipeng Wan'
-homeIntroLanguage = 'zh-CN'
-homeIntroContent = """
-摆烂主页随缘更新
-"""
+homeAuthorName = "Ruipeng Wan"
 homeAvatarPath = "images/home-avatar.jpg"
-homeAvatarAlt = "rprp avatar"
-homeResearchAreas = ["Vector Search", "Cloud Storage"]
-homeLocation = "Wuhan, China"
-homeAffiliation = "HUST"
 homeEmail = "rprp@hust.edu.cn"
-
-# Collection to display on home
-homeCollectionTitle = 'Posts'
-homeCollection = 'posts'
-
-# Lists parameters
-paginationSize = 100
-listSummaries = false
-listDateFormat = '2 Jan 2006'
-
-# Breadcrumbs
-[params.breadcrumbs]
-enabled = true
-showCurrentPage = true
-home = "Home"
-
-# Social icons
-[[params.social]]
-name = "github"
-url = "https://github.com/wrp-wrp"
-
-[[params.social]]
-name = "email"
-url = "mailto:rprp@hust.edu.cn"
-
-# Main menu pages
-[[params.menu]]
-name = "home"
-url = "/"
-
-[[params.menu]]
-name = "posts"
-url = "/posts"
-
-[[params.menu]]
-name = "resources"
-url = "/resources"
-
-[[params.menu]]
-name = "about"
-url = "/about"
-
-[[params.footerMenu]]
-name = "archive"
-url = "/archive/"
-
-[[params.footerMenu]]
-name = "tags"
-url = "/tags/"
-
-[[params.footerMenu]]
-name = "resume"
-url = "/resume/"
-
-[[params.footerMenu]]
-name = "message board"
-url = "/chat/"
+homeGithub = "https://github.com/wrp-wrp"
 
 # Syntax highlight on code blocks
 [markup]
@@ -119,4 +47,17 @@ repoid = "R_kgDOQY3FSA"
 category = "General"
 categoryid = "DIC_kwDOQY3FSM4CzTKb"
 mapping = "pathname"
+# Direct link to the discussion already mapped to /chat/.
+guestbookDiscussion = 4
 theme = "preferred_color_scheme"
+
+# Revalidate pages and directly served scripts during local edits. Keep fonts and images cached.
+[[server.headers]]
+for = "/**/"
+[server.headers.values]
+Cache-Control = "no-cache"
+
+[[server.headers]]
+for = "/js/**"
+[server.headers.values]
+Cache-Control = "no-cache"

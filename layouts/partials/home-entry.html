@@ -1,0 +1,13 @@
+{{- $copy := site.Data.sitecopy -}}
+{{- with .post -}}
+  {{- $language := partial "post-language.html" . -}}
+  {{- $category := partial "post-topic.html" . -}}
+  {{- $label := index $.labels $category -}}
+  <article class="home-entry" data-topic="{{ $category }}" data-language="{{ $language.code }}"{{ if $.later }} data-older hidden{{ end }}>
+    <a class="entry-link" href="{{ .RelPermalink }}" hreflang="{{ $language.tag }}">
+      <span class="entry-date"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time></span>
+      <h2 class="entry-title" lang="{{ $language.tag }}">{{ partial "post-title.html" .Title }}</h2>
+    </a>
+    <a class="entry-topic" href="{{ site.Home.RelPermalink }}?category={{ $category }}" data-copy="{{ $label }}">{{ index $copy $label }}</a>
+  </article>
+{{- end -}}

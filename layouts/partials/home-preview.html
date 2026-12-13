@@ -1,0 +1,35 @@
+{{- /* Local only. Alternatives stay inert until explicitly requested or rendered in Studio. */ -}}
+{{- $options := partial "home-options.html" . -}}
+<template id="layout-bar">
+  <nav class="layout-bar" aria-label="首页模板预览" lang="zh-CN">
+    {{ range $options }}<a href="?preview={{ .id }}" data-style="{{ .id }}">{{ .label }}</a>{{ end }}
+    <a href="{{ site.Home.RelPermalink }}" aria-label="退出预览" title="退出预览">×</a>
+  </nav>
+</template>
+{{ range $options }}
+  <template data-edition="{{ .id }}">
+    {{ partial "home-list.html" (dict "edition" .id "posts" $.posts) }}
+  </template>
+{{ end }}
+<script>
+  (() => {
+    const choice = new URLSearchParams(location.search).get('preview');
+    const selected = Array.from(document.querySelectorAll('template[data-edition]')).find(t => t.dataset.edition === choice);
+    if (!selected) return;
+    const root = document.documentElement;
+    root.dataset.design = choice;
+    root.dataset.themeKey = choice === "timeline" ? "journal.timeline.theme" : "journal.theme";
+    root.dataset.theme = choice === "timeline" ? "dark" : "light";
+    try {
+      const saved = localStorage.getItem(root.dataset.themeKey);
+      if (saved === "light" || saved === "dark") root.dataset.theme = saved;
+    } catch {}
+    const main = document.getElementById('main');
+    const bar = document.getElementById('layout-bar').content.cloneNode(true);
+    for (const link of bar.querySelectorAll('[data-style]')) {
+      if (link.dataset.style === choice) link.setAttribute('aria-current', 'page');
+    }
+    document.querySelector('.site-header').before(bar);
+    main.replaceChildren(selected.content.cloneNode(true));
+  })();
+</script>

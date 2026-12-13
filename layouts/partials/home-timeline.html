@@ -1,0 +1,47 @@
+{{- $copy := site.Data.sitecopy -}}
+<section class="timeline" aria-labelledby="posts">
+  {{ range where site.Data.homecovers.banners "id" $copy.banner }}{{ partial "home-banner.html" . }}{{ end }}
+  <p class="blog-note" data-copy="headline">{{ $copy.headline }}</p>
+  {{ $topics := partial "writing-topics.html" . }}
+  {{ $labels := dict }}
+  {{ range $topics }}{{ $labels = merge $labels (dict (index . 0) (index . 1)) }}{{ end }}
+  <div class="feed-toolbar">
+    <h1 id="posts" data-copy="recent">{{ $copy.recent }}</h1>
+    <details class="feed-filter">
+      <summary>{{ partial "icon.html" "settings-2" }} <span data-copy="filter">{{ $copy.filter }}</span><span class="filter-selection"></span></summary>
+      <div class="filter-menu">
+        <div role="group" aria-label="Filter by category">
+          {{ range $topics }}
+            <button type="button" data-category="{{ index . 0 }}" data-copy="{{ index . 1 }}" aria-pressed="{{ if eq (index . 0) "all" }}true{{ else }}false{{ end }}">{{ index $copy (index . 1) }}</button>
+          {{ end }}
+        </div>
+        <label class="english-filter"><input type="checkbox" id="english-only"> <span data-copy="english">{{ $copy.english }}</span></label>
+      </div>
+    </details>
+  </div>
+  <noscript><style>.feed-filter,.entry-topic{display:none}.course-resources{display:flex}</style></noscript>
+  {{ range $index, $post := . }}
+    {{ partial "home-entry.html" (dict "post" $post "labels" $labels "later" (ge $index 6)) }}
+  {{ end }}
+  {{ if or hugo.IsServer (not (in $copy.navigation "resources")) }}
+    {{ with site.GetPage "/resources" }}
+      {{ $subjects := slice }}
+      {{ range .Fragments.HeadingsMap }}
+        {{ if eq .Level 2 }}{{ $subjects = $subjects | append (.Title | plainify) }}{{ end }}
+      {{ end }}
+      <a class="course-resources" href="{{ .RelPermalink }}"{{ if in $copy.navigation "resources" }} hidden{{ end }}>
+        {{ partial "icon.html" "folder-open" }}
+        {{ if eq (len $subjects) 1 }}<span class="course-subject">{{ index $subjects 0 }}</span>{{ end }}
+        <span data-copy="resources">{{ $copy.resources }}</span> {{ partial "icon.html" "arrow-right" }}
+      </a>
+    {{ end }}
+  {{ end }}
+  <p class="timeline-empty muted" {{ if len . }}hidden{{ end }}>
+    <span>No posts yet.</span>
+    <button type="button" hidden>Show all posts</button>
+  </p>
+  <span class="sr-only" id="timeline-status" role="status"></span>
+  {{ if or hugo.IsServer (not (in $copy.navigation "archive")) }}
+    <a class="archive-link"{{ if in $copy.navigation "archive" }} hidden{{ end }} href="{{ "archive/" | relURL }}#post-search">{{ partial "icon.html" "search" }} <span data-copy="searcharchive">{{ $copy.searcharchive }}</span></a>
+  {{ end }}
+</section>

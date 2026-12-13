@@ -1,0 +1,5 @@
+{{- $category := .Params.journalcategory -}}
+{{- if not (in (slice "research" "course" "life") $category) -}}
+  {{- $category = cond (in (.Params.tags | default slice) "课程笔记") "course" "research" -}}
+{{- end -}}
+{{- return $category -}}

@@ -1,45 +1,33 @@
 {{ define "main" }}
-
-<div class="list-container">
-
-    {{ partial "breadcrumbs.html" . }}
-
-    <h1>{{ .Title }}</h1>
-    {{ .Content }}
-
-    {{ partial "post-navigation.html" . }}
-
-    {{ $visiblePages := where .Site.RegularPages "Section" "posts" }}
-    {{ $visiblePages = where $visiblePages "Params.hidden" "ne" true }}
-    {{ $tagCounts := dict }}
-    {{ range $visiblePages }}
-        {{ range .Params.tags }}
-            {{ $cur := index $tagCounts . | default 0 }}
-            {{ $tagCounts = merge $tagCounts (dict . (add $cur 1)) }}
-        {{ end }}
+{{ $copy := site.Data.sitecopy }}
+{{ $terms := slice }}
+{{ range site.Taxonomies.tags.Alphabetical }}
+  {{ $posts := where (where .Pages "Section" "posts") "Params.hidden" "ne" true }}
+  {{ if len $posts }}
+    {{/* List a shared tag only once, under its latest public post's category. */}}
+    {{ $topic := partial "post-topic.html" (index $posts.ByDate.Reverse 0) }}
+    {{ $terms = $terms | append (dict "page" .Page "topic" $topic) }}
+  {{ end }}
+{{ end }}
+{{ if eq $copy.edition "timeline" }}
+  {{ partial "writing-head.html" (dict "key" "tags") }}
+  <div class="tag-groups">
+    {{ range after 1 (partial "writing-topics.html" .) }}
+      {{ $key := index . 1 }}
+      {{ with where $terms "topic" (index . 0) }}
+        <section class="tag-group" aria-labelledby="group-{{ $key }}">
+          <h2 id="group-{{ $key }}" data-copy="{{ $key }}">{{ index $copy $key }}</h2>
+          <ul>
+            {{ range . }}<li><a href="{{ .page.RelPermalink }}" rel="tag">{{ .page.LinkTitle }}</a></li>{{ end }}
+          </ul>
+        </section>
+      {{ end }}
     {{ end }}
-
-    <div class="archive-stats">
-        <span class="archive-stat"><span class="archive-stat-value">{{ len $tagCounts }}</span> tags</span>
-        <span class="archive-stat"><span class="archive-stat-value">{{ len $visiblePages }}</span> posts</span>
-    </div>
-
-    <div class="tag-cloud">
-        {{ range $tag, $count := $tagCounts }}
-            {{ $size := 1 }}
-            {{ if ge $count 2 }}{{ $size = 2 }}{{ end }}
-            {{ if ge $count 3 }}{{ $size = 3 }}{{ end }}
-            {{ if ge $count 4 }}{{ $size = 4 }}{{ end }}
-            {{ if ge $count 6 }}{{ $size = 5 }}{{ end }}
-            <a class="tag-size-{{ $size }}" href="{{ printf "/tags/%s/" (urlize $tag) | relURL }}">
-                {{ $tag }}<span class="tag-count">{{ $count }}</span>
-            </a>
-        {{ end }}
-    </div>
-
-    {{ if eq (len $tagCounts) 0 }}
-    <p class="search-panel-empty">No tags yet. Add <code>tags = [...]</code> to your posts' frontmatter.</p>
-    {{ end }}
-
-</div>
+  </div>
+{{ else }}
+  <h1>{{ $copy.tags }}</h1>
+  <ul class="tag-index">
+    {{ range $terms }}<li><a href="{{ .page.RelPermalink }}" rel="tag">{{ .page.LinkTitle }}</a></li>{{ end }}
+  </ul>
+{{ end }}
 {{ end }}

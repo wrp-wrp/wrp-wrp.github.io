@@ -1,0 +1,21 @@
+# Optional overrides by post folder. Bundle covers take priority.
+[photos]
+my-article = "IMG_2876.JPG"
+
+[illustrations]
+"2025-final" = "ridge"
+WasmVectorANNS = "vectors"
+NetWorkReview = "network"
+
+# Site-wide landscapes, independent of post images. Unsplash License, https://unsplash.com/license
+[[banners]]
+id = "padarn"
+label = "晨雾湖光"
+credit = "Neil Thomas"
+source = "https://unsplash.com/photos/mountain-near-body-of-water-during-daytime-dGyshquBzOc"
+
+[[banners]]
+id = "alps"
+label = "落日群山"
+credit = "Ricardo Gomez Angel"
+source = "https://unsplash.com/photos/landscape-photography-of-mountain-X3SE8CLp-WU"

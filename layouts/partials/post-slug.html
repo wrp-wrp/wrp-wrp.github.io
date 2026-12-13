@@ -1,0 +1,2 @@
+{{- /* Keep the case of the directory on disk even when Hugo lowercases URLs. */ -}}
+{{- return (strings.TrimSuffix "/" (strings.TrimPrefix "posts/" (replace .File.Dir "\\" "/"))) -}}

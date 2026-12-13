@@ -33,3 +33,5 @@ tools/data.js
 /Untitled
 .nvimlog
 .codex-*.png
+.qa/
+.hugo-cache/

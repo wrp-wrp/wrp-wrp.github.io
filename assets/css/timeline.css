@@ -1,0 +1,237 @@
+/* The masthead belongs to the site. Filtering only changes the post list. */
+.timeline {
+  display: flex;
+  flex-direction: column;
+  padding-block: 10px 8px;
+}
+.home-banner {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3.4;
+  object-fit: cover;
+  object-position: center 54%;
+  border-radius: 5px;
+  margin-bottom: 22px;
+}
+.timeline .blog-note {
+  font-size: var(--body-size);
+  margin: 0 0 18px;
+}
+.home-entry {
+  position: relative;
+  display: flex;
+  gap: 20px;
+  align-items: baseline;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.entry-link {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  align-items: baseline;
+  flex: 1;
+  min-width: 0;
+}
+.entry-link:hover {
+  text-decoration: none;
+}
+.entry-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.entry-date,
+.entry-topic {
+  color: var(--muted);
+  font-size: var(--meta-size);
+  font-variant-numeric: tabular-nums;
+}
+.entry-topic {
+  position: relative;
+  max-width: 30%;
+  overflow-wrap: anywhere;
+}
+.entry-link:is(:hover, :focus-visible) .entry-title,
+.entry-topic:hover {
+  color: var(--highlight);
+}
+[data-design='timeline'] .home-entry h2 {
+  font: 540 var(--entry-size) / 1.55 var(--display);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.timeline[data-topic-selected] .entry-topic {
+  display: none;
+}
+
+.feed-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 10px;
+}
+[data-design='timeline'] body:not(.studio-page) .feed-toolbar h1 {
+  overflow-wrap: anywhere;
+  font-size: var(--section-size);
+  letter-spacing: -0.015em;
+}
+.feed-filter {
+  position: relative;
+  max-width: 55%;
+  font-size: var(--meta-size);
+  color: var(--sub);
+  overflow-wrap: anywhere;
+}
+.feed-filter summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  list-style: none;
+  cursor: pointer;
+  min-height: 36px;
+}
+.feed-filter summary::-webkit-details-marker {
+  display: none;
+}
+.feed-filter summary svg {
+  width: 15px;
+  height: 15px;
+}
+.feed-filter summary:hover,
+.feed-filter[open] summary,
+.timeline[data-filtered] summary {
+  color: var(--highlight);
+}
+.filter-selection:empty,
+.timeline[data-filtered] .feed-filter summary [data-copy] {
+  display: none;
+}
+.filter-menu {
+  position: absolute;
+  top: calc(100% + 3px);
+  right: 0;
+  width: min(12rem, 75vw);
+  padding: 6px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: 0 6px 24px #1112;
+  z-index: 2;
+  font-size: var(--ui-size);
+}
+.filter-menu button,
+.english-filter {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 6px 10px;
+  gap: 8px;
+  text-align: left;
+}
+.filter-menu button:is(:focus-visible, :hover),
+.english-filter:hover {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.filter-menu button[aria-pressed='true'] {
+  color: var(--highlight);
+}
+.filter-menu button[aria-pressed='true']::after {
+  content: '✓';
+  margin-left: auto;
+}
+.english-filter {
+  cursor: pointer;
+  border-top: 1px solid var(--line);
+}
+.english-filter input {
+  accent-color: var(--highlight);
+  margin: 0;
+}
+@media (max-width: 610px) {
+  .timeline {
+    padding-block: 6px 14px;
+  }
+  .home-banner {
+    aspect-ratio: 2.35;
+    margin-bottom: 16px;
+  }
+  .feed-toolbar {
+    padding-bottom: 6px;
+  }
+  .home-entry {
+    padding: 12px 0;
+    align-items: flex-end;
+    gap: 0;
+  }
+  .entry-link {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+  }
+  .entry-topic {
+    position: absolute;
+    right: 0;
+    bottom: 12px;
+    text-align: right;
+    max-width: 46%;
+  }
+  .home-entry .entry-date {
+    order: 1;
+    padding-right: 48%;
+  }
+}
+/* The course collection belongs with Notes, outside the dated post list. */
+.course-resources {
+  display: none;
+  align-items: center;
+  padding-block: 18px;
+  border-top: 1px solid var(--line);
+  color: var(--sub);
+  gap: 8px;
+  font-size: var(--meta-size);
+  overflow-wrap: anywhere;
+}
+.timeline[data-course] .course-resources {
+  display: flex;
+}
+.course-subject {
+  font-size: var(--body-size);
+  color: var(--ink);
+  margin-right: auto;
+}
+.course-resources:hover,
+.course-resources:hover .course-subject {
+  color: var(--highlight);
+  text-decoration: none;
+}
+.timeline-empty {
+  margin: 28px 0;
+}
+.timeline-empty button {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  margin-left: 0.5em;
+}
+.archive-link {
+  align-self: start;
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  gap: 7px;
+  color: var(--sub);
+  font-size: var(--ui-size);
+}
+.archive-link svg {
+  width: 15px;
+  height: 15px;
+}
+.archive-link:hover {
+  color: var(--highlight);
+  text-decoration: none;
+}

@@ -3,6 +3,9 @@ date = '2026-09-27T17:38:53+08:00'
 draft = false
 math = true
 title = '明十三陵旅游杂谈'
+summary = "从神道走到定陵、长陵，记一次去明十三陵的旅行。"
+journalCategory = "life"
+tags = ["Travel"]
 contentLanguage = 'zh-CN'
 +++
 ## 怎么突然这么闲开始写东西了

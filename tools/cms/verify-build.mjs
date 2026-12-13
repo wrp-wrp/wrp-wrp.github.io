@@ -30,5 +30,6 @@ for (const chunk of Object.values(manifest)) {
 // A successful editor build must not remove or alter the original content schema.
 const original = await readFile(resolve(root, '../../static/admin/config.yml'), 'utf8');
 assert.equal(await readFile(resolve(outDir, 'config.yml'), 'utf8'), original);
+assert(!/\{\{(?:year|month|day)\}\}/.test(original), 'CMS summary contains missing date fields');
 await checkLocal('licenses/Sveltia-CMS.LICENSE.txt');
 console.log('CMS build verified: local entry/assets, preserved config and license.');

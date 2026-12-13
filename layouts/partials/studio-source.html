@@ -1,0 +1,3 @@
+{{- /* Hugo caches FromString by target path. Key it by content even within one server session. */ -}}
+{{- $target := printf "studio/%s/%s.%s.txt" .folder .name (sha256 .text) -}}
+{{- return (resources.FromString $target .text).RelPermalink -}}

@@ -1,0 +1,55 @@
+{{- $copy := site.Data.sitecopy -}}
+{{- $edition := .edition -}}
+{{- $posts := .posts -}}
+{{- $notebook := eq $edition "notebook" -}}
+{{- $feature := and (eq $edition "magazine") (gt (len $posts) 1) -}}
+<section class="edition {{ $edition }}" aria-labelledby="posts">
+  {{ with $feature }}
+    {{ with index $posts 0 }}
+    <article class="lead-story">
+      <a class="edition-cover" href="{{ .RelPermalink }}" tabindex="-1" aria-hidden="true">{{ partial "home-cover.html" . }}</a>
+      <div class="lead-copy">
+        <div class="story-meta"><span class="edition-kicker">Latest</span><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time><span>{{ .ReadingTime }} min read</span></div>
+        <div lang="{{ (partial "post-language.html" .).tag }}">
+          <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+          {{ with .Params.summary }}<p>{{ . | markdownify | plainify | truncate 120 }}</p>{{ end }}
+        </div>
+        <a class="lead-link" href="{{ .RelPermalink }}">Read post {{ partial "icon.html" "arrow-right" }}</a>
+      </div>
+    </article>
+    {{ end }}
+    {{ $posts = after 1 $posts }}
+  {{ end }}
+  <div class="edition-heading">
+    <div>
+      <h1 id="posts" data-copy="recent">{{ $copy.recent }}</h1>
+      <p class="blog-note" data-copy="headline">{{ $copy.headline }}</p>
+    </div>
+    {{ if $notebook }}{{ $hills := resources.Get "edition/hills.svg" | fingerprint }}
+      <img class="hills" src="{{ $hills.RelPermalink }}" width="520" height="148" alt="">
+    {{ end }}
+    <a class="all-posts" href="{{ "archive/" | relURL }}"><span data-copy="allposts">{{ $copy.allposts }}</span> {{ partial "icon.html" "arrow-right" }}</a>
+  </div>
+  <ul class="post-list edition-stories">
+    {{ range $posts }}
+    <li>
+      {{ if not $notebook }}
+        <a tabindex="-1" aria-hidden="true" class="edition-cover" href="{{ .RelPermalink }}">{{ partial "home-cover.html" . }}</a>
+      {{ end }}
+      <div class="story-meta">
+        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
+        <span>{{ .ReadingTime }} min read</span>
+      </div>
+      <div class="story-text" lang="{{ (partial "post-language.html" .).tag }}">
+        <h2><a class="post-title" href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+        {{ with .Params.summary }}<p class="post-summary">{{ . | markdownify | plainify | truncate 140 }}</p>{{ end }}
+        {{ if $notebook }}
+          {{ with .GetTerms "tags" }}<ul class="post-tags" aria-label="Tags">{{ range first 3 . }}<li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>{{ end }}</ul>{{ end }}
+        {{ end }}
+      </div>
+    </li>
+    {{ else }}
+    <li class="muted">No posts yet.</li>
+    {{ end }}
+  </ul>
+</section>

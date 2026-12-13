@@ -1,0 +1,18 @@
+<div class="chronology" id="post-list">
+  {{ range .GroupByDate "2006" }}
+  <section class="writing-year archive-group" aria-labelledby="year-{{ .Key }}">
+    <h2 id="year-{{ .Key }}">{{ .Key }}</h2>
+    <ul class="post-list">
+      {{ range .Pages }}
+        {{ $language := partial "post-language.html" . }}
+        <li class="post-row" data-tags="{{ .Params.tags | default slice | jsonify }}" data-url="{{ .RelPermalink }}">
+          <a class="writing-link" href="{{ .RelPermalink }}" hreflang="{{ $language.tag }}">
+            <span class="writing-title" lang="{{ $language.tag }}">{{ partial "post-title.html" .Title }}</span>
+            <span class="writing-meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2" }}</time><span>{{ .ReadingTime }} min</span></span>
+          </a>
+        </li>
+      {{ end }}
+    </ul>
+  </section>
+  {{ end }}
+</div>

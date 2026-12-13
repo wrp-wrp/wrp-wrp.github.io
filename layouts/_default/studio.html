@@ -1,0 +1,163 @@
+{{ define "main" }}
+{{ $posts := where (where site.RegularPages "Section" "posts") "Params.hidden" "ne" true }}
+<div class="studio-layout">
+  <aside class="draft-sidebar" aria-label="草稿与文章">
+    <div class="library-heading">
+      <h1>写作室</h1>
+      <button id="new-draft" class="button" type="button">{{ partial "icon.html" "plus" }}新建</button>
+    </div>
+    <div class="draft-list-heading"><h2>本地草稿</h2><span id="draft-count"></span></div>
+    <div id="draft-list"></div>
+    <div class="library-tools">
+      <button id="existing-open" type="button">{{ partial "icon.html" "github" }}打开仓库文章</button>
+      <button id="disk-open" type="button" hidden>{{ partial "icon.html" "folder-open" }}打开本机文章</button>
+      <button id="import-md" type="button">{{ partial "icon.html" "upload" }}导入 Markdown</button>
+    </div>
+    <details class="draft-tools">
+      <summary>备份与恢复</summary>
+      <button id="backup-drafts" type="button">备份全部草稿</button>
+      <button id="restore-drafts" type="button">恢复备份</button>
+    </details>
+  </aside>
+
+  <section class="writing-panel" aria-label="文章编辑器">
+    <div class="editor-top">
+      <button id="library-toggle" type="button" class="icon-button" aria-label="展开或收起草稿" title="展开或收起草稿" aria-expanded="true">{{ partial "icon.html" "panel-left" }}</button>
+      <span id="save-status" role="status">准备就绪</span>
+      <div class="editor-actions">
+        <button id="export-md" class="button button-outline" type="button" title="导出 Markdown 草稿">{{ partial "icon.html" "download" }}导出</button>
+        <button id="disk-save" type="button" class="button button-outline" hidden>写入本机</button>
+        <button id="publish-open" class="button" type="button">提交到 GitHub {{ partial "icon.html" "arrow-up-right" }}</button>
+      </div>
+    </div>
+    <div class="editor-fields">
+      <label class="sr-only" for="article-title">标题</label>
+      <input id="article-title" class="title-input" maxlength="200" placeholder="无标题文章" autocomplete="off">
+
+      <details class="advanced-fields">
+        <summary>{{ partial "icon.html" "settings-2" }}文章设置 <span id="meta-summary"></span>{{ partial "icon.html" "chevron-down" }}</summary>
+        <label for="article-tags">标签</label>
+      <div id="selected-tags" class="selected-tags" aria-label="已添加的标签"></div>
+      <div class="tag-entry">
+        <input id="article-tags" list="suggested-tags" placeholder="输入或选择已有标签" aria-describedby="tag-help" autocomplete="off">
+        <button id="add-tag" type="button" class="button button-outline">添加</button>
+      </div>
+      <datalist id="suggested-tags">
+        {{ range site.Taxonomies.tags.Alphabetical }}
+          {{ if len (intersect .Pages $posts) }}<option value="{{ .Page.LinkTitle }}">{{ end }}
+        {{ end }}
+      </datalist>
+      <p id="tag-help" class="small muted">按回车添加，用逗号分隔多个标签。点 × 移除。</p>
+
+
+        <label for="article-summary">摘要</label>
+        <textarea id="article-summary" rows="2" maxlength="1000"></textarea>
+        <div class="metadata-row">
+          <label>日期<input type="date" id="article-date"></label>
+          <label>正文语言<select id="article-language"><option value="zh-CN">中文</option><option value="en">English</option></select></label>
+          <label>分类<select id="article-category"><option value="research">技术</option><option value="course">笔记</option><option value="life">生活</option></select></label>
+          <label>文章目录<input id="article-slug" placeholder="my-first-note"></label>
+          <label class="checkbox-field"><input type="checkbox" id="article-hidden">从文章列表隐藏</label>
+        </div>
+      </details>
+    </div>
+    <div class="editor-toolbar">
+      <div class="format-tools" aria-label="Markdown 格式">
+        {{ range slice (slice "heading" "heading-2" "小标题") (slice "bold" "bold" "加粗") (slice "quote" "quote" "引用") (slice "list" "list" "列表") (slice "code" "code" "代码块") (slice "link" "link" "链接") (slice "image" "image" "图片链接") }}
+          <button type="button" data-format="{{ index . 0 }}" aria-label="{{ index . 2 }}" title="{{ index . 2 }}">{{ partial "icon.html" (index . 1) }}</button>
+        {{ end }}
+      </div>
+      <div class="editor-tabs" aria-label="编辑视图">
+        <button type="button" data-view="write" aria-pressed="true">编辑</button>
+        <button type="button" data-view="split" aria-pressed="false">分栏</button>
+        <button type="button" data-view="preview" aria-pressed="false">预览</button>
+      </div>
+    </div>
+    <div class="editor-body" data-mode="write">
+      <div class="source-pane"><label for="article-body" class="sr-only">Markdown 正文</label><textarea id="article-body" spellcheck="false" placeholder="从这里开始写，支持 Markdown…"></textarea></div>
+      <div class="preview-pane"><article id="article-preview" class="prose"></article></div>
+    </div>
+    <div class="editor-bottom">
+      <span id="word-count"></span>
+      <button id="delete-draft" class="button-quiet" type="button">{{ partial "icon.html" "trash-2" }}删除本地草稿</button>
+    </div>
+  </section>
+</div>
+<input type="file" id="md-file" accept=".md,.markdown,text/markdown,text/plain" hidden>
+<input type="file" id="backup-file" accept=".json,application/json" hidden>
+
+<dialog id="github-dialog" class="studio-dialog" aria-labelledby="github-title">
+  <form method="dialog"><button class="dialog-close" aria-label="关闭">×</button></form>
+  <h2 id="github-title">连接 GitHub</h2>
+  <p class="small muted">只需为 wrp-wrp/wrp-wrp.github.io 授予 Contents 读写权限。令牌仅在当前页面内存中使用。</p>
+  <form id="github-form">
+    <label>访问令牌<input id="github-token" type="password" autocomplete="off" required></label>
+    <label>分支<input id="github-branch" value="master" maxlength="120" required></label>
+    <div class="dialog-buttons">
+      <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">创建令牌</a>
+      <button class="button" type="submit">验证连接</button>
+    </div>
+  </form>
+  <p id="github-status" class="form-status" role="status"></p>
+  <button id="disconnect-github" class="button-quiet" type="button" hidden>断开连接</button>
+</dialog>
+<dialog id="existing-dialog" class="studio-dialog" aria-labelledby="existing-title">
+  <form method="dialog"><button class="dialog-close" aria-label="关闭">×</button></form>
+  <h2 id="existing-title">编辑仓库文章</h2>
+  <template id="published-titles">
+    {{ range $posts }}
+      {{ $slug := partial "post-slug.html" . }}
+      {{ $source := "" }}
+      {{ if and hugo.IsServer (in (slice "127.0.0.1" "localhost") (urls.Parse site.BaseURL).Hostname) }}
+        {{ $content := readFile (printf "content/%s" (replace .File.Path "\\" "/")) }}
+        {{ $source = partial "studio-source.html" (dict "folder" "source" "name" $slug "text" $content) }}
+      {{ end }}
+      <span data-slug="{{ $slug }}"{{ with $source }} data-source="{{ . }}"{{ end }}>{{ .Title }}</span>
+    {{ end }}
+  </template>
+  <form id="existing-form">
+    <label>文章<select id="existing-post" required></select></label>
+    <label class="remote-choice"><input id="existing-fresh" type="checkbox"> 另开一份仓库版本</label>
+    <div class="dialog-buttons"><button id="existing-load" class="button" type="submit">打开文章</button></div>
+  </form>
+  <p id="existing-status" class="form-status" role="status"></p>
+</dialog>
+<dialog id="publish-dialog" class="studio-dialog" aria-labelledby="publish-title">
+  <form method="dialog"><button class="dialog-close" aria-label="关闭">×</button></form>
+  <h2 id="publish-title">提交到 GitHub</h2>
+  <p class="small">这是公开仓库，仓库草稿也能被他人查看。</p>
+  {{ if not (fileExists ".github/workflows/hugo.yml") }}<p class="deploy-note">自动部署已暂停。提交后只更新仓库，线上页面保持原样。</p>{{ end }}
+  <label class="checkbox-field"><input type="checkbox" id="review-mode">新建协作分支，稍后发起合并请求</label>
+  <p id="publish-target" class="small muted"></p>
+  <label class="checkbox-field"><input id="publish-live" type="checkbox">下次构建时收录这篇文章</label>
+  <div class="dialog-buttons"><button id="publish-confirm" class="button" type="button">确认提交</button></div>
+  <p id="publish-status" class="form-status" role="status"></p>
+  <a id="review-link" target="_blank" rel="noopener noreferrer" hidden>在 GitHub 创建合并请求</a> <a id="commit-link" target="_blank" rel="noopener noreferrer" hidden>查看 GitHub 提交</a>
+</dialog>
+<dialog id="disk-dialog" class="studio-dialog" aria-labelledby="disk-title">
+  <form method="dialog"><button class="dialog-close" aria-label="关闭">×</button></form>
+  <h2 id="disk-title">本机文章</h2>
+  <p class="small muted" id="disk-tip">请选择博客仓库下的 content/posts 文件夹。只会读取和写入文章目录中的 index.md。</p>
+  <button class="button button-outline" type="button" id="choose-folder">选择 posts 文件夹</button>
+  <label id="disk-choice" hidden>文章<select id="disk-post"></select></label>
+  <label id="disk-state" class="checkbox-field" hidden><input type="checkbox" id="disk-live">下次构建时收录这篇文章</label>
+  <p id="disk-status" class="form-status" role="status"></p>
+  <div class="dialog-buttons"><button id="disk-confirm" class="button" type="button" disabled>确认写入</button></div>
+</dialog>
+<dialog id="delete-dialog" class="studio-dialog" aria-labelledby="delete-title">
+  <h2 id="delete-title">删除这篇本地草稿？</h2>
+  <p class="small muted">如需保留这份编辑，可以先导出 Markdown。</p>
+  <div class="dialog-buttons">
+    <button class="button button-outline" id="delete-cancel" type="button">取消</button>
+    <button class="button" id="delete-confirm" type="button">删除</button>
+  </div>
+</dialog>
+{{ partial "site-editor.html" . }}
+<div id="studio-toast" class="studio-toast" role="status" hidden></div>
+<script src="{{ "vendor/showdown.min.js" | relURL }}" defer></script>
+<script src="{{ "vendor/purify.min.js" | relURL }}" defer></script>
+{{ partial "local-script.html" "studio-core" }}
+{{ partial "local-script.html" "studio-disk" }}
+{{ partial "local-script.html" "site-editor" }}
+{{ partial "local-script.html" "studio" }}
+{{ end }}

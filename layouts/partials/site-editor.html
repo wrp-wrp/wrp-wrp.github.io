@@ -1,0 +1,97 @@
+{{ $copy := site.Data.sitecopy }}
+{{ $paths := partial "nav-paths.html" . }}
+{{ $local := and hugo.IsServer (in (slice "127.0.0.1" "localhost") (urls.Parse site.BaseURL).Hostname) }}
+<dialog id="site-dialog" class="site-editor" aria-labelledby="site-heading" data-settings="{{ $copy | jsonify }}" data-paths="{{ $paths | jsonify }}">
+  <header class="site-editor-bar">
+    <h2 id="site-heading">主页与导航</h2>
+    <button type="button" id="site-close" class="button-quiet">返回写作室 {{ partial "icon.html" "arrow-right" }}</button>
+  </header>
+  <div class="site-workspace">
+    <section class="site-controls" aria-label="站点内容">
+      <div class="site-tabs" aria-label="编辑范围">
+        <button type="button" data-panel="copy" aria-pressed="true">博客</button>
+        <button type="button" data-panel="profile" aria-pressed="false">简历</button>
+        <button type="button" data-panel="nav" aria-pressed="false">选项卡</button>
+        {{ if $local }}<button type="button" data-panel="pages" aria-pressed="false">页面正文</button>{{ end }}
+      </div>
+      <div class="site-fields">
+        <div id="panel-copy">
+          {{ if $local }}
+          <label>首页模板<select id="home-edition">
+            {{ range partial "home-options.html" . }}<option value="{{ .id }}">{{ .label }}</option>{{ end }}
+          </select></label>
+          <label id="banner-field" hidden>首页封面<select data-key="banner">
+            {{ range site.Data.homecovers.banners }}<option value="{{ .id }}">{{ .label }} · {{ .credit }}</option>{{ end }}
+            <option value="none">不显示封面</option>
+          </select></label>
+          {{ range site.Data.homecovers.banners }}
+            <template id="banner-{{ .id }}">{{ partial "home-banner.html" . }}</template>
+          {{ end }}
+          {{ end }}
+          <label>博客名称<input data-key="brand" maxlength="42" required></label>
+          <label>博客副标题 <span class="muted">选填</span><input data-key="headline" maxlength="100" placeholder="留空时不显示"></label>
+          <div class="site-pair">
+            {{ range slice (slice "recent" "文章列表标题") (slice "allposts" "全部文章链接") (slice "rss" "订阅链接") }}
+            <label>{{ index . 1 }}<input data-key="{{ index . 0 }}" required maxlength="52"></label>
+            {{ end }}
+          </div>
+          <div id="timeline-fields" hidden>
+            <div class="site-pair">
+              {{ range slice (slice "filter" "筛选入口") (slice "writing" "全部分类") (slice "tech" "技术") (slice "notes" "笔记") (slice "life" "生活") (slice "english" "只看英文") (slice "searcharchive" "隐藏归档时的链接") }}
+                <label>{{ index . 1 }}<input data-key="{{ index . 0 }}" required maxlength="32"></label>
+              {{ end }}
+            </div>
+            <p>首页最多列出六篇近作，筛选会查找全部公开文章。发布新文章时，首页封面保持不变。</p>
+          </div>
+        </div>
+        <div id="panel-profile" hidden>
+          {{ if $local }}<button id="edit-cv-body" type="button" class="button button-outline">编辑简历正文 {{ partial "icon.html" "arrow-right" }}</button>{{ end }}
+          <label>个人简介<textarea data-key="intro" rows="2" maxlength="1200" placeholder="选填，留空时不显示"></textarea></label>
+          <label>研究与经历<textarea data-key="research" rows="2" maxlength="1200" placeholder="选填，留空时不显示"></textarea></label>
+          <div class="site-pair">
+            {{ range slice (slice "email" "邮件链接") (slice "github" "GitHub 链接") (slice "paper" "论文链接") (slice "code" "代码链接") (slice "blog" "其他模板的返回链接") }}
+            <label>{{ index . 1 }}<input data-key="{{ index . 0 }}" required maxlength="52"></label>
+            {{ end }}
+          </div>
+        </div>
+        <div id="panel-nav" hidden>
+          <p>勾选顶部导航，用箭头排序。取消勾选后，留言板放在博客页脚，资源在封面版首页的笔记分类下。</p>
+          <div id="nav-items"></div>
+          <template id="nav-row">
+            <div class="nav-row">
+              <input type="checkbox">
+              <label><span></span><input type="text" maxlength="32" required></label>
+              <button type="button" data-step="-1">↑</button><button type="button" data-step="1">↓</button>
+            </div>
+          </template>
+        </div>
+        {{ if $local }}
+        <div id="panel-pages" hidden>
+          <label>页面<select id="site-page">
+            {{ range slice "about" "resume" "resources" "chat" }}
+              {{ $path := printf "content/%s.md" . }}
+              {{ $source := partial "studio-source.html" (dict "folder" "pages" "name" . "text" (readFile $path)) }}
+              <option value="{{ . }}" data-src="{{ $source }}">{{ if eq . "resume" }}Resume{{ else }}{{ (site.GetPage .).Title }}{{ end }} · {{ . }}.md</option>
+            {{ end }}
+          </select></label>
+          <label>页面 Markdown 正文<textarea id="page-body" rows="17" spellcheck="false"></textarea></label>
+          <p>保留文件开头的标题、日期和其他设置。预览使用 Markdown，最终排版以 Hugo 构建为准。</p>
+        </div>
+        {{ end }}
+      </div>
+    </section>
+    <section class="site-preview" aria-label="实时预览">
+      <div><span>实时预览</span><span id="site-preview-note">点预览中的文字可以定位到输入框</span></div>
+      <iframe title="页面预览" sandbox="allow-same-origin"></iframe>
+    </section>
+  </div>
+  <footer class="site-editor-bar">
+    <div class="site-save-info">
+      <span id="site-filename">data/sitecopy.json</span>
+      <span id="site-state" role="status"></span>
+    </div>
+    <button type="button" id="site-reset" class="button-quiet">恢复原文</button>
+    <button type="button" id="site-download" class="button button-outline">导出文件</button>
+    <button type="button" id="site-write" class="button" title="选择左下角所示的原文件" hidden>写入本机</button>
+  </footer>
+</dialog>

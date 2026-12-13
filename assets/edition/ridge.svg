@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#e88b65"/><stop offset=".66" stop-color="#ffdda0"/></linearGradient>
+ <pattern id="grain" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 0L3 3M3 0L0 3" stroke-width=".55" stroke="#673522" opacity=".2"/></pattern>
+</defs>
+<rect width="600" height="300" fill="url(#sky)"/>
+<circle cx="384" cy="132" r="85" fill="#fff1bd"/>
+<path fill="#fff1c8" opacity=".66" d="M0 93h59l27-8h66l16 5h36l24 7H0ZM465 77l35-5h25l19-6h56v11zM147 129h122l14 4H120Z"/>
+<path fill="#dd7652" d="M0 187L121 86l78 57 20 5 52 35 93-32 70 17 110-54 56 21v165H0Z"/>
+<path fill="#a74e42" d="M0 106l63 19 91 56 47 13 45 25 102-31 91-12 86-33 75-44v201H0Z"/>
+<path fill="#663e46" d="M0 161l61 10 116 57 54 9 73-8 108-19 54-4 82-27 52-10v131H0Z"/>
+<path fill="#302d3a" d="M0 236l71 6 131 45 148-31 34 2 130-31 86-9v82H0Z"/>
+<path d="M191 68q8-1 12 5 6-9 14-9m-56 23q7 0 9 4 2-5 8-7m43 18q6 0 8 4 3-6 8-7" fill="none" stroke="#442f3c" stroke-width="2.4"/>
+<rect width="600" height="300" fill="url(#grain)"/>
+</svg>

@@ -1,19 +1,33 @@
-{{ $showFooter := default true .Site.Params.showFooter }}
-{{ if $showFooter }}
-<div class="footer-rule" aria-hidden="true"><span>01</span></div>
-{{ with .Site.Params.footerMenu }}
-<nav class="footer-links" aria-label="More pages">
-    {{ range . }}
-    <a href="{{ .url | relURL }}">{{ .name | title }}</a>
+{{ $copy := site.Data.sitecopy }}
+<footer class="site-footer">
+  {{ if in (slice "resume" "about") .Layout }}
+    <span>© {{ now.Year }} {{ site.Params.homeAuthorName }}</span>
+    <nav aria-label="More">
+      {{ partial "footer-social.html" . }}
+      {{ if and (ne $copy.edition "timeline") (not (in $copy.navigation "home")) }}
+        <a class="blog-return" href="{{ site.Home.RelPermalink }}">{{ partial "icon.html" "arrow-left" }} <span data-copy="blog">{{ $copy.blog }}</span></a>
+      {{ end }}
+      <a href="#top">Back to top ↑</a>
+    </nav>
+  {{ else }}
+    <span>© {{ now.Year }} <span data-copy="brand">{{ $copy.brand }}</span></span>
+    {{ $paths := partial "nav-paths.html" . }}
+    {{ $links := slice "resources" "guestbook" "resume" }}
+    {{ $rss := or hugo.IsServer (ne $copy.edition "timeline") }}
+    {{ if not hugo.IsServer }}
+      {{ $links = complement $copy.navigation $links }}
+      {{ if eq $copy.edition "timeline" }}{{ $links = complement (slice "resources") $links }}{{ end }}
     {{ end }}
-</nav>
-{{ end }}
-<div class="footer-content">
-    <p>&copy; {{ now.Year }} rprp · wrp-wrp</p>
-    {{ if not .Site.Params.footerContent }}
-    <p>Powered by <a href="https://gohugo.io/">Hugo</a> and <a href="https://github.com/tomfran/typo">tomfran/typo</a></p>
-    {{ else }}
-    <p>{{ .Site.Params.footerContent | markdownify }}</p>
+    {{ $more := slice }}
+    {{ range $links }}
+      {{ if ne $.RelPermalink (index $paths .) }}{{ $more = $more | append . }}{{ end }}
     {{ end }}
-</div>
-{{ end }}
+    <nav aria-label="More">
+      {{ range $key := $more }}
+        <a data-copy="{{ $key }}"{{ if in $copy.navigation $key }} hidden{{ end }} href="{{ index $paths $key }}">{{ index $copy $key }}</a>
+      {{ end }}
+      {{ if $rss }}<a data-copy="rss" href="{{ "posts/index.xml" | relURL }}">{{ $copy.rss }}</a>{{ end }}
+      {{ partial "footer-social.html" . }}
+    </nav>
+  {{ end }}
+</footer>

@@ -1,0 +1,66 @@
+{{ $posts := where (where site.RegularPages "Section" "posts") "Params.hidden" "ne" true }}
+{{ $language := .Params.postLanguage }}
+{{ $tag := "" }}
+{{ $timeline := eq site.Data.sitecopy.edition "timeline" }}
+{{ if eq .Kind "term" }}
+  {{ $tag = .Data.Term }}
+  {{ $posts = where .RegularPages "Params.hidden" "ne" true }}
+{{ else if $language }}
+  {{ $filtered := slice }}
+  {{ range $posts }}
+    {{ if eq (partial "post-language.html" .).code $language }}
+      {{ $filtered = $filtered | append . }}
+    {{ end }}
+  {{ end }}
+  {{ $posts = $filtered }}
+{{ end }}
+
+{{ if $timeline }}
+  {{ partial "writing-head.html" (dict "key" "archive" "tag" (cond (ne $tag "") .Title "")) }}
+<div class="archive-tools writing-tools">
+{{ else }}
+<div class="page-heading">
+  <h1>{{ if $tag }}<a href="{{ "tags/" | relURL }}">{{ site.Data.sitecopy.tags }}</a> <span class="muted">/</span> {{ .Title }}{{ else }}{{ site.Data.sitecopy.archive }}{{ end }}</h1>
+{{ end }}
+  {{ if not (and $timeline $tag) }}
+  <nav class="{{ if $timeline }}writing-tabs{{ else }}languages{{ end }}" aria-label="Post language">
+    <a href="{{ "archive/" | relURL }}" {{ if not (or $tag $language) }}aria-current="page"{{ end }}>{{ if $tag }}{{ site.Data.sitecopy.allposts }}{{ else }}All{{ end }}</a>
+    {{ if not $tag }}
+      <a href="{{ "posts/zh/" | relURL }}" {{ if eq $language "zh" }}aria-current="page"{{ end }}>Chinese</a>
+      <a href="{{ "posts/en/" | relURL }}" {{ if eq $language "en" }}aria-current="page"{{ end }}>English</a>
+    {{ end }}
+  </nav>
+  {{ end }}
+{{ if not $timeline }}</div>{{ end }}
+<div class="post-filters" data-index="{{ "posts/index.json" | relURL }}" hidden>
+  <label for="post-search"><span class="sr-only">Search posts</span>{{ partial "icon.html" "search" }}
+    <input id="post-search" type="search" placeholder="Search posts" autocomplete="off">
+  </label>
+  {{ if not $tag }}
+  <label for="post-tag"><span class="sr-only">Filter by tag</span>
+    <select id="post-tag">
+      <option value="">All tags</option>
+      {{ range site.Taxonomies.tags.Alphabetical }}
+        {{ if len (intersect .Pages $posts) }}
+          <option value="{{ .Page.LinkTitle }}">{{ .Page.LinkTitle }}</option>
+        {{ end }}
+      {{ end }}
+    </select>
+  </label>
+  {{ end }}
+</div>
+{{ if $timeline }}</div>{{ end }}
+<p id="result-count" class="small muted" role="status" hidden></p>
+{{ if $timeline }}
+  {{ partial "writing-list.html" $posts.ByDate.Reverse }}
+{{ else }}
+<div id="post-list">
+  {{ range $posts.ByDate.Reverse.GroupByDate "2006" }}
+    <section class="archive-group">
+      <h2>{{ .Key }}</h2>
+      <ul class="post-list">{{ range .Pages }}{{ partial "journal-entry.html" . }}{{ end }}</ul>
+    </section>
+  {{ end }}
+</div>
+{{ end }}
+<p id="search-empty" class="muted" role="status" {{ if len $posts }}hidden{{ end }}>No posts found.</p>
