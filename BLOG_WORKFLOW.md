@@ -58,7 +58,7 @@ scripts/blog-workflow.sh build
 
 ## 3. 构建并推送
 
-日常写作可以直接用[线上写作室](https://wrp-wrp.github.io/studio/)。下方命令会提交并推送白名单内的改动，请先查看 git status。推送到 master 后，GitHub Actions 将自动构建并部署。
+日常写作可以直接用[本机写作室](http://127.0.0.1:1313/studio/)。下方命令会提交并推送白名单内的改动，请先查看 git status。推送到 master 后，GitHub Actions 将自动构建并部署。
 
 执行一键发布：
 

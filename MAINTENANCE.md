@@ -2,30 +2,29 @@
 
 ## 1. 发布状态
 
-[线上写作室](https://wrp-wrp.github.io/studio/) 的「发布」会提交到 master 并触发[博客工作流](.github/workflows/hugo.yml)。写作室轮询线上 /studio/index.json，核对文章源文件的 SHA-256 后显示「已上线」。构建失败时先检查[运行记录](https://github.com/wrp-wrp/wrp-wrp.github.io/actions/workflows/hugo.yml)。
+[本机写作室](http://127.0.0.1:1313/studio/) 的「发布」会提交到 master 并触发[博客工作流](.github/workflows/hugo.yml)。写作室轮询线上 /posts/versions.json，核对文章源文件的 SHA-256 后显示「已上线」。构建失败时先检查[运行记录](https://github.com/wrp-wrp/wrp-wrp.github.io/actions/workflows/hugo.yml)。
 
 ## 2. 本地检查
 
-[写作速查](QUICKSTART.md) 介绍了浏览器草稿、写回本机、GitHub 分支协作和图片管理。命令行预览使用 Hugo Extended 0.152.2。Windows 双击直达写作室另用 Node 24，完整检查还需要 npm。当前页面直接使用 layouts 下的模板，不需要旧主题子模块。
+[写作速查](QUICKSTART.md) 介绍了浏览器草稿、写回本机、GitHub 分支协作和图片管理。命令行预览使用 Hugo Extended 0.152.2。Windows 双击直达写作室另用 Node 24。当前页面直接使用 layouts 下的模板，不需要旧主题子模块。
 
 在干净的检出目录中执行下列命令，避免上一次的静态产物混入打包结果。
 
 ```sh
 hugo --minify
+hugo --environment development --minify --destination .qa/studio-test
 node --test scripts/studio.test.cjs
-npm --prefix tools/cms ci --no-audit --no-fund
-npm --prefix tools/cms run build
 ```
 
 用 start-writing.cmd 或 start-blog.cmd 启动后，确认站内选文可以按原目录大小写读取文章。只有绑定本机、以 localhost 或 127.0.0.1 为 baseURL 的 Hugo 预览需要提供原稿。生产构建不生成 /studio/source/。不要把本机预览服务暴露到公网。
 
-先运行 Hugo，再打包旧后台。只运行 Hugo 会将 /admin/ 重置为固定版本的 CDN 入口。新写作室 /studio/ 的 Markdown、过滤库和公式资源均在本地。public/ 为构建产物，不加入 Git。
+生产构建通过 config/production/module.toml 排除写作室、旧后台和相关静态文件。只上传干净的 public/，不要把开发构建、旧后台或 .qa/ 的文件加入部署。测试会检查公开产物，发现编辑入口时阻止上传。
 
 ## 3. 恢复后的流程
 
 1. 检查工作流状态，核对分支和最近一次成功部署的提交。
-2. 目标为 master 的 PR 会构建、运行测试并上传五天有效的预览包。下载后从解压根目录提供 HTTP 访问，检查首页、简历、文章、搜索和写作室。仅 master 的推送或针对 master 的手动运行会部署。
-3. 模板缓存 Hugo 图片和完整 CMS 包。修改图片或后台源文件会更新缓存键。确认部署步骤成功，再访问线上文章链接，核对正文和 RSS。
+2. 目标为 master 的 PR 会构建、运行测试并上传五天有效的预览包。下载后从解压根目录提供 HTTP 访问，检查首页、简历、文章和搜索，并确认 /studio/ 和 /admin/ 均返回 404。仅 master 的推送或针对 master 的手动运行会部署。
+3. 工作流会缓存 Hugo 处理过的图片。确认部署步骤成功，再访问线上文章链接，核对正文和 RSS。
 4. 若上线异常，优先回滚引入问题的提交并重新构建。
 
 ## 4. 常用排错命令

@@ -1,0 +1,10 @@
+# Only the local Hugo development server needs the authoring tools.
+[[mounts]]
+source = "content"
+target = "content"
+excludeFiles = ["studio.md"]
+
+[[mounts]]
+source = "static"
+target = "static"
+excludeFiles = ["admin", "admin/**", "js/studio*.js", "js/site-editor.js", "vendor/showdown.*", "vendor/purify.*"]

@@ -13,6 +13,7 @@
   {{ if .Store.Get "hasMath" }}{{ partial "math.html" . }}{{ end }}
   {{ if .Store.Get "hasMermaid" }}<script id="mermaid_script" data-light-theme="default" data-dark-theme="default" type="module" src="{{ "js/mermaid.js" | relURL }}"></script>{{ end }}
   {{ partial "local-script.html" "journal" }}
+  {{ if and hugo.IsServer (in (slice "127.0.0.1" "localhost") (urls.Parse site.BaseURL).Hostname) }}{{ partial "local-script.html" "studio-pick" }}{{ end }}
   {{ if eq .Section "posts" }}{{ partial "local-script.html" "gallery-lightbox" }}{{ end }}
 </body>
 </html>

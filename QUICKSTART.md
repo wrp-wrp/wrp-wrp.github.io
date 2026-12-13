@@ -1,15 +1,15 @@
 # 写作速查（QUICKSTART）
 
-## 在线写作
+## 本机写作与发布
 
-收藏[线上写作室](https://wrp-wrp.github.io/studio/)。公开导航里没有写作入口。无需启动本机服务，打开网页就可以起草，手机上点保存状态旁的按钮可展开草稿列表。
+双击 [start-writing.cmd](start-writing.cmd) 打开[本机写作室](http://127.0.0.1:1313/studio/)。线上站点只发布博客内容，不提供编辑器。
 
 1. 点「新建」，填标题和正文。需要时展开「文章设置」调整分类、标签、日期和文章目录。点「预览」或「分栏」检查排版。
 2. 点「发布」。首次连接时点「创建专用令牌」，在 GitHub 选择 Only select repositories，只勾选 wrp-wrp.github.io，授予 Contents 的 Read and write。复制令牌到写作室，点「连接并发布」。令牌只在当前页面内存中使用，刷新或换设备后需要重新连接。不要把令牌写入正文或仓库。
 3. 已连接时点「发布」会直接将文章写入 master。[GitHub Actions](https://github.com/wrp-wrp/wrp-wrp.github.io/actions/workflows/hugo.yml) 自动构建博客。看到「已上线」后点「查看文章」。暂时没有确认时先检查部署进度，无需重复发布。
 4. 改旧文章用「打开仓库文章」，保存前会核对仓库版本。要审稿或提交公开的仓库草稿，请使用侧栏「协作与仓库草稿」。
 
-未发布的本地草稿只保存在当前浏览器、当前网址。换设备或从本机预览迁移到线上，可通过「备份与恢复」导出再导入。提交到这个公开仓库的草稿和分支，其他人也可以阅读。
+未发布的本地草稿只保存在当前浏览器、当前网址。换设备时，可通过「备份与恢复」导出再导入。提交到这个公开仓库的草稿和分支，其他人也可以阅读。
 
 ## 本机写作与预览
 
@@ -46,7 +46,7 @@
 
 - 点击写作室顶部的「站内选文」，在归档中搜索，打开文章后点 **Edit post**。回到编辑器前会保存当前草稿。**Back to Studio** 返回编辑器，**Exit** 关闭选文模式。
 - 写作室优先恢复同一来源的浏览器草稿。本机预览从本地读取原稿，不需要登录。写回源文件仍需授权选择 content/posts。需要重新读原文件时点「打开本机文章」。
-- 线上选文默认从 GitHub 的 master 读取。该页面是静态编辑器，任何知道地址的人都可以打开。写权限由仓库控制，令牌只存在当前页面内存中，离开后需重新连接。浏览器草稿不会自动同步到其他设备。
+- 仓库选文默认读取 master。发布用的令牌只存在当前页面内存中，离开后需重新连接。
 - 本机原稿与 GitHub 同路径版本相同才允许直接更新已有文章。其他人改动过文件时，先导出当前草稿，再从「打开仓库文章」读入最新版本并合并。提交时仍会核对远端版本。
 
 ## 与他人一起改稿
@@ -156,39 +156,6 @@ blog publish -m "blog: add my-slug"
 
 脚本会构建并暂存白名单中的改动，提交后推送到当前分支。执行前用 git status 检查暂存区和工作目录，确保没有无关文件。推送到 master 会自动部署。
 
-## 5. 在手机上写（Sveltia CMS）
-
-仓库已经内置了一个网页 admin 面板，访问：
-
-> <https://wrp-wrp.github.io/admin/>
-
-### 首次配置
-
-Sveltia CMS 用 GitHub 直连，第一次打开会要求授权：
-
-1. 在 Safari/Chrome 打开 `/admin/`
-2. 点 **Sign in with GitHub**（推荐用 Personal Access Token 方式，最简单）
-   - 生成 fine-grained PAT：<https://github.com/settings/tokens?type=beta>
-   - 仓库选 `wrp-wrp/wrp-wrp.github.io`，权限给 **Contents: Read and write** + **Metadata: Read**
-   - 把 token 粘进 Sveltia
-3. 选 "文章" 集合 → "+ New" → 填写表单 → 点 Publish
-
-提交会直接写入 master，不会自动上线。建议用写作室处理需要审阅的稿件。
-
-### 字段说明（CMS 面板里能看到的）
-
-- 标题 / 英文标题（可选）
-- 正文语言 — 默认中文，写英文时选 English
-- 日期（默认当前时间）
-- 摘要 / 英文摘要
-- 标签、分类
-- 启用数学公式 (KaTeX) — 默认开
-- 草稿 — 勾上就不部署
-- 隐藏 — URL 可访问但不出现在列表
-- 正文 — markdown 编辑器，所见即所得
-
-上传图片时检查文章目录中的文件和图片引用是否一起提交。
-
 ## 速查表
 
 ```bash
@@ -201,8 +168,6 @@ blog inbox "想法"        # 把灵感丢进 inbox.md
 blog hide <slug>         # 隐藏一篇文章（不在列表里出现）
 blog unhide <slug>       # 取消隐藏
 ```
-
-手机：直接打开 <https://wrp-wrp.github.io/admin/>。
 
 完整命令见 `blog help`。流程化写作建议见 `WRITING_WORKFLOW.md`。
 出问题时看 `MAINTENANCE.md`。

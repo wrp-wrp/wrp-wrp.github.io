@@ -38,21 +38,10 @@ jobs:
             photos-${{ env.HUGO_VERSION }}-
       - name: Build pages, RSS and full-text index
         run: hugo --minify
-      - name: Check content and editor
+      - name: Build the local writing tools outside the Pages artifact for tests
+        run: hugo --environment development --minify --destination .qa/studio-test
+      - name: Check content, local editor and public artifact
         run: node --test scripts/studio.test.cjs
-      - name: Reuse the bundled CMS when only articles changed
-        id: cms
-        uses: actions/cache@v6
-        with:
-          path: public/admin
-          key: admin-v1-${{ hashFiles('tools/cms/**', 'static/admin/**') }}
-      - name: Build writing admin
-        if: steps.cms.outputs.cache-hit != 'true'
-        run: |
-          npm --prefix tools/cms ci --no-audit --no-fund
-          npm --prefix tools/cms run build
-      - name: Verify local CMS assets and metadata
-        run: node tools/cms/verify-build.mjs
       - name: Upload preview for reviewers
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v7

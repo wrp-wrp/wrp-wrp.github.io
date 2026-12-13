@@ -1,6 +1,6 @@
 # wrp-wrp.github.io
 
-用浏览器直接打开[线上写作室](https://wrp-wrp.github.io/studio/)即可写文章。连接 GitHub 后，点「发布」会提交到 master 并触发网站更新。[首次使用说明](QUICKSTART.md#在线写作) · [部署进度](https://github.com/wrp-wrp/wrp-wrp.github.io/actions/workflows/hugo.yml)
+启动本机预览后打开[本机写作室](http://127.0.0.1:1313/studio/)即可写文章。连接 GitHub 后，点「发布」会提交到 master 并触发网站更新。[首次使用说明](QUICKSTART.md#本机写作与发布) · [部署进度](https://github.com/wrp-wrp/wrp-wrp.github.io/actions/workflows/hugo.yml)
 
 ## 本机预览与页面设置
 

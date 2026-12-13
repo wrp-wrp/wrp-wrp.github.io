@@ -4,6 +4,30 @@ const test = require('node:test'),
   path = require('node:path');
 const C = require('../static/js/studio-core.js');
 const editor = require('../static/js/site-editor.js');
+// Build the editor outside the deployable directory. Public output must contain
+// neither authoring endpoint, even when the URL is requested directly.
+const testStudio = '.qa/studio-test/studio/index.html';
+test('the public bundle contains only reader pages and assets', () => {
+  const files = fs
+    .readdirSync('public', { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) =>
+      path.relative('public', path.join(entry.parentPath, entry.name)).split(path.sep).join('/')
+    );
+  for (const file of files) {
+    assert.doesNotMatch(
+      file,
+      /^(?:studio(?:\/|\.)|admin(?:\/|\.)|js\/(?:studio|site-editor)|css\/studio|vendor\/(?:showdown|purify)\.)/i
+    );
+  }
+  for (const name of ['sitemap.xml', 'index.xml', 'index.html', 'js/journal.js']) {
+    assert.doesNotMatch(
+      fs.readFileSync(path.join('public', name), 'utf8'),
+      /\/(studio|admin)\/|Back to Studio|Edit post/
+    );
+  }
+});
+
 const doc = () => ({
   ...C.newDraft(),
   title: '测试 "中文" 🐈',
@@ -133,7 +157,7 @@ test('a new public post is a single master write and the live receipt must match
   let writes = 0,
     receipt = { url, revision: 'previous' };
   t.mock.method(global, 'fetch', async (request, init) => {
-    if (request.startsWith('https://wrp-wrp.github.io/studio/index.json?')) {
+    if (request.startsWith('https://wrp-wrp.github.io/posts/versions.json?')) {
       assert.equal(init.headers, undefined);
       assert.equal(init.credentials, 'omit');
       assert.equal(init.cache, 'no-store');
@@ -161,7 +185,7 @@ test('a new public post is a single master write and the live receipt must match
 // Follow the author's current Markdown, so editing titles or publishing an old
 // draft from the browser does not invalidate deployment checks.
 function listedPosts() {
-  return JSON.parse(fs.readFileSync('public/studio/index.json', 'utf8')).map(({ url, revision }) => {
+  return JSON.parse(fs.readFileSync('public/posts/versions.json', 'utf8')).map(({ url, revision }) => {
     const html = fs.readFileSync(path.join('public', decodeURIComponent(url), 'index.html'), 'utf8');
     const slug = html.match(/data-post-slug="?([^"\s>]+)/)[1];
     const source = fs.readFileSync(path.join('content/posts', slug, 'index.md'), 'utf8');
@@ -169,11 +193,11 @@ function listedPosts() {
   });
 }
 test('release receipts identify every indexed post, without drafts, tokens or article text', async () => {
-  const studio = fs.readFileSync('public/studio/index.html', 'utf8');
+  const studio = fs.readFileSync(testStudio, 'utf8');
   assert.match(studio, /id="?publish-now\b/);
   assert.match(studio, /id="?github-form"? method="?dialog\b/);
   assert.match(studio, /id="?release-status\b/);
-  const receipts = JSON.parse(fs.readFileSync('public/studio/index.json', 'utf8'));
+  const receipts = JSON.parse(fs.readFileSync('public/posts/versions.json', 'utf8'));
   const index = JSON.parse(fs.readFileSync('public/posts/index.json', 'utf8'));
   assert.deepEqual(receipts.map((entry) => entry.url).sort(), Object.keys(index).sort());
   for (const row of receipts) assert.deepEqual(Object.keys(row).sort(), ['revision', 'url']);
@@ -201,7 +225,7 @@ test('generated site keeps original routes, hides drafts and renders math', () =
   const blog = page('posts/index.html');
   const posts = listedPosts();
   const article = posts[0].html;
-  const studio = page('studio/index.html');
+  const studio = fs.readFileSync(testStudio, 'utf8');
   const about = page('about/index.html');
   assert.ok(home.includes('/resume/'));
   assert.doesNotMatch(home, /data-copy="?intro|class="?portrait|Ruipeng Wan|VLDB 2027|class="?papers/);

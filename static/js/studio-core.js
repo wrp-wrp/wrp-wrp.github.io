@@ -73,7 +73,7 @@
   // A push is not proof that the public build contains the submitted revision.
   async function liveArticle(hash) {
     const site = 'https://wrp-wrp.github.io';
-    const response = await fetch(site + '/studio/index.json?v=' + Date.now(), {
+    const response = await fetch(site + '/posts/versions.json?v=' + Date.now(), {
       cache: 'no-store',
       credentials: 'omit',
       signal: AbortSignal.timeout(6000),

@@ -8,6 +8,11 @@ math = true
 # Set a real measurement ID here to enable analytics.
 googleAnalytics = ""
 
+[outputFormats.versions]
+mediaType = "application/json"
+baseName = "versions"
+isPlainText = true
+
 [taxonomies]
 tag = 'tags'
 
