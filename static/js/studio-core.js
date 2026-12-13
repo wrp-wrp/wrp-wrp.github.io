@@ -61,6 +61,31 @@
       throw new Error('请选择有效日期。');
     return d;
   }
+  function validateRelease(d, branch) {
+    validate(d);
+    if (branch !== 'master' || (d.gitSha && d.gitBranch !== 'master'))
+      throw new Error('当前是协作分支。请通过「协作与仓库草稿」提交并合并，或切回 master 打开文章。');
+    if (d.hidden) throw new Error('请先在文章设置取消「从文章列表隐藏」。');
+    if (d.date.length === 10 ? d.date > today() : Date.parse(d.date) > Date.now())
+      throw new Error('文章日期还没到，请调整日期后发布。');
+    if (/^(en|zh)$/i.test(d.slug)) throw new Error('这个目录已用于语言分类，请换一个文章目录。');
+  }
+  // A push is not proof that the public build contains the submitted revision.
+  async function liveArticle(hash) {
+    const site = 'https://wrp-wrp.github.io';
+    const response = await fetch(site + '/studio/index.json?v=' + Date.now(), {
+      cache: 'no-store',
+      credentials: 'omit',
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!response.ok) return null;
+    const receipt = (await response.json()).find((item) => item.revision === hash);
+    if (!receipt) return null;
+    const url = new URL(receipt.url, site);
+    if (url.origin !== site || !url.pathname.startsWith('/posts/')) return null;
+    url.searchParams.set('v', hash.slice(0, 12));
+    return url.href;
+  }
   function serialize(d, draft = true) {
     validate(d);
     const q = JSON.stringify;
@@ -220,6 +245,7 @@
   }
   async function github(token, path, options = {}) {
     const response = await fetch('https://api.github.com/repos/' + repo + (path ? '/' + path : ''), {
+      cache: 'no-store',
       ...options,
       signal: AbortSignal.timeout(20000),
       headers: {
@@ -293,6 +319,8 @@
     today,
     newDraft,
     validate,
+    validateRelease,
+    liveArticle,
     serialize,
     parse,
     utf8base64,

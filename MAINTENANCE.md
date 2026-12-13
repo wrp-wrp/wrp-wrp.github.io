@@ -2,7 +2,7 @@
 
 ## 1. 发布状态
 
-维护者于 2026-11-15 暂停 GitHub Actions。当前代码见 [停用目录](.github/disabled-workflows/README.md)。GitHub 保存成功、网页能打开和新内容已上线是三个独立状态。不要把本机预览速度当成发布速度。
+[线上写作室](https://wrp-wrp.github.io/studio/) 的「发布」会提交到 master 并触发[博客工作流](.github/workflows/hugo.yml)。写作室轮询线上 /studio/index.json，核对文章源文件的 SHA-256 后显示「已上线」。构建失败时先检查[运行记录](https://github.com/wrp-wrp/wrp-wrp.github.io/actions/workflows/hugo.yml)。
 
 ## 2. 本地检查
 
@@ -23,10 +23,10 @@ npm --prefix tools/cms run build
 
 ## 3. 恢复后的流程
 
-1. 确认允许恢复 Actions，再按 [恢复说明](.github/disabled-workflows/README.md) 操作。在恢复之前，合并请求需要本地验证。
-2. 工作流启用后，目标为 master 的 PR 会构建、运行测试并上传五天有效的预览包。下载后从解压根目录提供 HTTP 访问，检查首页、简历、文章、搜索和写作室。仅 master 的推送或针对 master 的手动运行会部署。
+1. 检查工作流状态，核对分支和最近一次成功部署的提交。
+2. 目标为 master 的 PR 会构建、运行测试并上传五天有效的预览包。下载后从解压根目录提供 HTTP 访问，检查首页、简历、文章、搜索和写作室。仅 master 的推送或针对 master 的手动运行会部署。
 3. 模板缓存 Hugo 图片和完整 CMS 包。修改图片或后台源文件会更新缓存键。确认部署步骤成功，再访问线上文章链接，核对正文和 RSS。
-4. 若上线异常，优先回滚引入问题的提交并重新构建。若工作流依然暂停，只回滚仓库不会改变线上内容。
+4. 若上线异常，优先回滚引入问题的提交并重新构建。
 
 ## 4. 常用排错命令
 
@@ -70,7 +70,7 @@ gh run watch
 
 ### 5.3 推送成功但网站没更新
 
-先确认部署已经恢复，再检查 master 是否包含提交，最后对照 Actions 中部署步骤的 SHA 和文章日期。GitHub 仓库草稿、未来日期的文章和未合并分支不会自动出现在公开列表中。
+先检查 master 是否包含提交，最后对照 Actions 中部署步骤的 SHA 和文章日期。GitHub 仓库草稿、未来日期的文章和未合并分支不会自动出现在公开列表中。
 
 ### 5.4 草稿混进了线上
 
@@ -140,7 +140,7 @@ scripts/blog-workflow.sh publish -m "feat/fix/style: ..."
 
 ```bash
 git revert HEAD            # 回滚最近一次提交（保留历史）
-git push origin master     # 工作流启用后会触发新部署
+git push origin master     # 触发新部署
 ```
 
 或者回到某个已知好的 commit：

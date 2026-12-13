@@ -1,0 +1,7 @@
+{{- /* Receipt for an exact revision. Only public, listed posts are eligible. */ -}}
+{{- $posts := slice -}}
+{{- range where (where site.RegularPages "Section" "posts") "Params.hidden" "ne" true -}}
+  {{- $source := readFile (printf "content/%s" (replace .File.Path "\\" "/")) -}}
+  {{- $posts = $posts | append (dict "url" .RelPermalink "revision" (sha256 (replace $source "\r\n" "\n"))) -}}
+{{- end -}}
+{{- $posts | jsonify -}}

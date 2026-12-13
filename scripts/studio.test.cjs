@@ -112,18 +112,102 @@ test('matching remote version uses optimistic SHA and explicit public flag', asy
     global.fetch = previous;
   }
 });
+
+test('one-click release accepts a visible article today on master only', () => {
+  const draft = doc();
+  C.validateRelease(draft, 'master');
+  assert.throws(() => C.validateRelease({ ...draft, hidden: true }, 'master'), /隐藏/);
+  assert.throws(() => C.validateRelease({ ...draft, date: '2999-01-01' }, 'master'), /日期/);
+  assert.throws(() => C.validateRelease({ ...draft, slug: 'en' }, 'master'), /目录/);
+  assert.throws(() => C.validateRelease(draft, 'writing/review'), /协作/);
+  assert.throws(
+    () => C.validateRelease({ ...draft, gitBranch: 'writing/review', gitSha: 'abc' }, 'master'),
+    /协作/
+  );
+});
+
+test('a new public post is a single master write and the live receipt must match its exact text', async (t) => {
+  const draft = doc(),
+    hash = await C.revisionHash(C.serialize(draft, false));
+  const url = '/posts/' + draft.slug + '/';
+  let writes = 0,
+    receipt = { url, revision: 'previous' };
+  t.mock.method(global, 'fetch', async (request, init) => {
+    if (request.startsWith('https://wrp-wrp.github.io/studio/index.json?')) {
+      assert.equal(init.headers, undefined);
+      assert.equal(init.credentials, 'omit');
+      assert.equal(init.cache, 'no-store');
+      return Response.json([receipt]);
+    }
+    assert.ok(request.startsWith('https://api.github.com/repos/' + C.repo + '/' + C.contentPath(draft)));
+    if (!init.method) return new Response(null, { status: 404 });
+    assert.equal(init.method, 'PUT');
+    const body = JSON.parse(init.body);
+    assert.equal(body.branch, 'master');
+    assert.equal(body.sha, undefined);
+    assert.equal(C.fromBase64(body.content), C.serialize(draft, false));
+    writes++;
+    return Response.json({ content: { sha: 'new' }, commit: { sha: 'commit' } });
+  });
+  await C.publish('fake-test-token', 'master', draft, true);
+  assert.equal(writes, 1);
+  assert.equal(await C.liveArticle(hash), null);
+  receipt = { url: 'https://example.org/posts/fake/', revision: hash };
+  assert.equal(await C.liveArticle(hash), null);
+  receipt = { url, revision: hash };
+  assert.equal(await C.liveArticle(hash), 'https://wrp-wrp.github.io' + url + '?v=' + hash.slice(0, 12));
+});
+
+// Follow the author's current Markdown, so editing titles or publishing an old
+// draft from the browser does not invalidate deployment checks.
+function listedPosts() {
+  return JSON.parse(fs.readFileSync('public/studio/index.json', 'utf8')).map(({ url, revision }) => {
+    const html = fs.readFileSync(path.join('public', decodeURIComponent(url), 'index.html'), 'utf8');
+    const slug = html.match(/data-post-slug="?([^"\s>]+)/)[1];
+    const source = fs.readFileSync(path.join('content/posts', slug, 'index.md'), 'utf8');
+    return { url, revision, slug, html, source, post: C.parse(source) };
+  });
+}
+test('release receipts identify every indexed post, without drafts, tokens or article text', async () => {
+  const studio = fs.readFileSync('public/studio/index.html', 'utf8');
+  assert.match(studio, /id="?publish-now\b/);
+  assert.match(studio, /id="?github-form"? method="?dialog\b/);
+  assert.match(studio, /id="?release-status\b/);
+  const receipts = JSON.parse(fs.readFileSync('public/studio/index.json', 'utf8'));
+  const index = JSON.parse(fs.readFileSync('public/posts/index.json', 'utf8'));
+  assert.deepEqual(receipts.map((entry) => entry.url).sort(), Object.keys(index).sort());
+  for (const row of receipts) assert.deepEqual(Object.keys(row).sort(), ['revision', 'url']);
+  const posts = listedPosts();
+  for (const { post, source, revision, slug } of posts) {
+    assert.equal(revision, await C.revisionHash(source), slug);
+    assert.ok(!post.wasDraft && !post.hidden, slug);
+    assert.ok(studio.includes('data-slug=' + slug) || studio.includes('data-slug="' + slug + '"'), slug);
+  }
+  for (const name of fs.readdirSync('content/posts')) {
+    const file = path.join('content/posts', name, 'index.md');
+    if (!fs.existsSync(file)) continue;
+    const d = C.parse(fs.readFileSync(file, 'utf8'));
+    if (!d.wasDraft && !d.hidden && Date.parse(d.date) <= Date.now())
+      assert.ok(
+        posts.some((p) => p.slug === name),
+        name
+      );
+  }
+});
+
 test('generated site keeps original routes, hides drafts and renders math', () => {
   const page = (file) => fs.readFileSync(path.join('public', file), 'utf8');
   const home = page('index.html');
   const blog = page('posts/index.html');
-  const article = page('posts/networkreview/index.html');
+  const posts = listedPosts();
+  const article = posts[0].html;
   const studio = page('studio/index.html');
   const about = page('about/index.html');
   assert.ok(home.includes('/resume/'));
   assert.doesNotMatch(home, /data-copy="?intro|class="?portrait|Ruipeng Wan|VLDB 2027|class="?papers/);
   const archive = page('archive/index.html');
   const cv = page('resume/index.html');
-  assert.ok(home.includes('明十三陵旅游杂谈'));
+  assert.ok(home.includes(posts[0].url));
   assert.match(home, /<h1 id="?posts\b[^>]*data-copy="?recent/);
   assert.match(studio, /data-panel="?profile/);
   assert.match(studio, /site-editor\.js\?v=[a-f0-9]{12}/);
@@ -137,17 +221,22 @@ test('generated site keeps original routes, hides drafts and renders math', () =
   } else if (copy.edition === 'timeline') {
     assert.match(home, /css\/timeline\.[^" >]+\.css/);
     assert.match(home, /js\/timeline\.[^" >]+\.js/);
-    assert.doesNotMatch(home, /css\/editions|post-summary|计算理论学习笔记/);
+    assert.doesNotMatch(home, /css\/editions|post-summary/);
     assert.doesNotMatch(home, /class="?writing-year|class="?writing-head/);
-    assert.match(archive, /year-2026[\s\S]+year-2025/);
-    assert.match(home, /data-topic="?life"? data-language="?en/);
-    assert.match(home, /data-topic="?research"? data-language="?zh/);
-    assert.match(home, /data-topic="?course"? data-language="?zh/);
+    const years = [...archive.matchAll(/id="?year-(\d{4})/g)].map((m) => m[1]);
+    assert.ok(years.length);
+    assert.deepEqual(years, [...new Set(years)].sort().reverse());
+    for (const { post } of posts) {
+      assert.match(
+        home,
+        new RegExp('data-topic="?' + post.category + '"? data-language="?' + post.language.split('-')[0])
+      );
+    }
     assert.ok(home.includes('english-only') && home.includes('timeline-status'));
     assert.match(archive, /class="?writing-head[\s\S]*class="?lake/);
     assert.equal(home.includes('/archive/#post-search'), !copy.navigation.includes('archive'));
-    assert.match(archive, /data-tags=[^>]*Travel/);
-    assert.match(archive, /<option[^>]*>Travel/);
+    assert.match(archive, /data-tags=/);
+    assert.match(archive, /<option[^>]*>All tags/);
     assert.match(studio, /data-key="?searcharchive/);
     assert.match(studio, /data-key="?filter/);
     for (const view of [cv, studio, article, archive])
@@ -219,28 +308,23 @@ test('generated site keeps original routes, hides drafts and renders math', () =
   );
   assert.doesNotMatch(studio, /studio\/pages\/|page-body|data-src=/);
   assert.doesNotMatch(studio, /data-source|studio\/source/);
-  assert.match(article, /data-post-slug="?NetWorkReview/);
+  assert.match(article, /data-post-slug=/);
   assert.doesNotMatch(home, /class="?profile-intro/);
   assert.ok(home.includes('/resources/') && home.includes('/posts/'));
-  assert.ok(!blog.includes('计算理论学习笔记'));
-  assert.ok(blog.includes('post-tag') && blog.includes('向量检索'));
-  assert.ok(/class="?katex\b/.test(article));
-  assert.ok(article.includes('katex.min.css'));
-  assert.ok(
-    studio.includes('noindex,nofollow') &&
-      /\bdata-slug=(?:"NetWorkReview"|NetWorkReview(?=[\s>]))/.test(studio)
-  );
+  assert.ok(blog.includes('post-tag'));
+  assert.ok(studio.includes('noindex,nofollow'));
+  for (const { html, post, url } of posts) {
+    assert.ok(archive.includes(url), url);
+    if (post.math && /\$\$[^$]+\$\$/.test(post.body)) {
+      assert.match(html, /class="?katex\b/);
+      assert.ok(html.includes('vendor/katex/katex.min.css'));
+    }
+    if (/!\[.*?\]\([^\s)]+\.(jpg|jpeg)\)/i.test(post.body) && /src="?\/posts\/[^ ">]+\.jpg/i.test(html))
+      assert.ok(html.includes('srcset='));
+  }
   assert.ok(about.includes('about-copy') && about.includes('/resume'));
   assert.match(page('blog/index.html'), /url=([^"]+)?\/posts\//);
-  assert.ok(page('archive/index.html').includes('/posts/networkreview/'));
-  assert.ok(page('tags/index.html').includes('向量检索'));
-  assert.ok(page('tags/index.html').includes('/tags/travel/'));
-  const index = JSON.parse(page('posts/index.json'));
-  assert.ok(index['/posts/networkreview/'].includes('协议'));
-  assert.ok(!Object.keys(index).some((key) => key.includes('theoryofcomputation')));
-  assert.ok(article.includes('vendor/katex/katex.min.css'));
   assert.ok(!studio.includes('cdn.jsdelivr') && !studio.includes('unpkg.com'));
-  assert.ok(page('posts/my-article/index.html').includes('srcset='));
   assert.doesNotMatch(page('index.xml'), /\/(studio|resume|about)\//);
 });
 
@@ -249,6 +333,9 @@ test('the homepage and archive share the same navigation and typography with dis
   if (copy.edition !== 'timeline') return t.skip('another theme is selected');
   const read = (dir) => fs.readFileSync(path.join('public', dir, 'index.html'), 'utf8');
   const homepage = read('');
+  const term = read('tags').match(/href="?\/tags\/([^/]+)\/"? rel="?tag/);
+  const tagPages = term ? ['tags/' + decodeURIComponent(term[1])] : [];
+
   const css = homepage.match(/\/css\/folio\.[\w.]+\.css/)[0];
   const image = read('archive').match(/\/edition\/lake\.[\w.]+\.svg/)[0];
   for (const dir of [
@@ -258,7 +345,7 @@ test('the homepage and archive share the same navigation and typography with dis
     'posts/en',
     'posts/zh',
     'tags',
-    'tags/travel',
+    ...tagPages,
     'resources',
     'chat',
     'about',
@@ -277,15 +364,15 @@ test('the homepage and archive share the same navigation and typography with dis
     );
     for (const key of copy.navigation) assert.ok(!footer.includes('data-copy=' + key), dir);
   }
-  for (const dir of ['archive', 'tags/travel']) {
+  for (const dir of ['archive', ...tagPages]) {
     assert.match(read(dir), /class="?writing-year[\s\S]*class="?writing-title[\s\S]*class="?writing-meta/);
   }
-  for (const dir of ['archive', 'posts', 'posts/zh', 'posts/en', 'tags/travel']) {
+  for (const dir of ['archive', 'posts', 'posts/zh', 'posts/en', ...tagPages]) {
     const rows = read(dir).match(/<div class="?chronology[\s\S]+?<\/div>/)[0];
     assert.doesNotMatch(rows, /post-summary|writing-details|<a\b[^>]*href="?\/tags\//, dir);
     assert.match(rows, /data-tags=/, dir);
   }
-  assert.doesNotMatch(read('tags/travel'), /<a\b[^>]*href="?\/tags\/travel\//);
+  for (const dir of tagPages) assert.ok(!read(dir).includes('href=/' + dir + '/'));
   assert.doesNotMatch(homepage, /class="?post-summary/);
 });
 
@@ -335,18 +422,22 @@ test('localized titles and summaries have a single place in each timeline view',
   const page = (dir) => fs.readFileSync(path.join('public', dir, 'index.html'), 'utf8');
   for (const dir of ['', 'archive']) {
     const view = page(dir);
-    assert.match(view, /hreflang="?zh-CN/i);
-    assert.match(view, /hreflang="?en/i);
     assert.doesNotMatch(view, /language-mark/);
-    assert.match(view, /class="?title-phrase"?[^>]*>WebAssembly/);
+    for (const { post } of listedPosts()) assert.match(view, new RegExp('hreflang="?' + post.language, 'i'));
   }
-  const article = page('posts/wasmvectoranns');
-  assert.match(article, /<h1\b[^>]*><span class="?title-phrase/);
-  assert.doesNotMatch(article, /class="?article-summary/);
-  assert.match(article, /<meta name="?description"? content="在端侧/);
-  assert.doesNotMatch(page('archive'), /在端侧 ANNS/);
   const index = JSON.parse(fs.readFileSync('public/posts/index.json', 'utf8'));
-  assert.match(index['/posts/wasmvectoranns/'], /在端侧 ANNS/);
+  for (const { url, post, html } of listedPosts()) {
+    assert.doesNotMatch(html, /class="?article-summary/);
+    assert.match(html, /<meta name="?description"? content=/);
+    const parts = post.title.split('：');
+    if (parts.length === 2 && [...parts[1]].length <= 14) {
+      assert.match(html, /<h1\b[^>]*><span class="?title-phrase/);
+      for (const dir of ['', 'archive']) assert.match(page(dir), /class="?title-phrase/);
+    }
+    if (/^[\p{Letter}\p{Number} .，、。]+$/u.test(post.summary)) {
+      assert.ok(index[url].includes(post.summary.replace(/\s+/g, ' ')), url);
+    }
+  }
   const papers = page('resume').match(/<section class="?papers[\s\S]+?<\/section>/)[0];
   const links = Array.from(papers.matchAll(/href="?([^" >]+)/g), (m) => m[1]);
   assert.ok(links.length);
@@ -360,11 +451,12 @@ test('the tag index groups public tags once and omits per-tag counters', () => {
     tags.matchAll(/<a href="?\/tags\/([^/]+)\/"? rel="?tag"?>(.*?)<\/a>/g),
     (m) => m[1]
   );
-  assert.ok(links.includes('travel') && links.includes('wasm'));
+  const publicTags = new Set(listedPosts().flatMap(({ post }) => post.tags.map((tag) => tag.toLowerCase())));
+  assert.equal(Boolean(links.length), Boolean(publicTags.size));
   assert.equal(new Set(links).size, links.length);
-  assert.doesNotMatch(tags, /<span>\d+<\/span>|图灵机/);
+  assert.doesNotMatch(tags, /<span>\d+<\/span>/);
   if (copy.edition === 'timeline') {
-    for (const name of ['tech', 'notes', 'life']) assert.ok(tags.includes('group-' + name));
+    if (links.length) assert.match(tags, /group-(tech|notes|life)/);
   }
 });
 
@@ -388,7 +480,7 @@ test('course resources and guestbook have one entry each and direct guestbook ac
   assert.match(chat, /class="?guestbook-thread"?><template><script [\s\S]*data-reactions-enabled="?0/);
   assert.doesNotMatch(chat, /<summary>Discussion/);
   assert.match(
-    read('posts/networkreview'),
+    listedPosts()[0].html,
     /<details class="?comments-box"?><summary>Discussion<\/summary><template>/
   );
 });

@@ -10,6 +10,7 @@
     <div id="draft-list"></div>
     <div class="library-tools">
       <button id="existing-open" type="button">{{ partial "icon.html" "github" }}打开仓库文章</button>
+      <button id="publish-open" type="button">{{ partial "icon.html" "arrow-up-right" }}协作与仓库草稿</button>
       <button id="disk-open" type="button" hidden>{{ partial "icon.html" "folder-open" }}打开本机文章</button>
       <button id="import-md" type="button">{{ partial "icon.html" "upload" }}导入 Markdown</button>
     </div>
@@ -27,8 +28,13 @@
       <div class="editor-actions">
         <button id="export-md" class="button button-outline" type="button" title="导出 Markdown 草稿">{{ partial "icon.html" "download" }}导出</button>
         <button id="disk-save" type="button" class="button button-outline" hidden>写入本机</button>
-        <button id="publish-open" class="button" type="button">提交到 GitHub {{ partial "icon.html" "arrow-up-right" }}</button>
+        <button id="publish-now" class="button" type="button" title="发布到公开博客">发布 {{ partial "icon.html" "arrow-up-right" }}</button>
       </div>
+    </div>
+    <div id="release" class="release" role="status" hidden>
+      <span id="release-status"></span>
+      <a id="release-link" target="_blank" rel="noopener noreferrer" hidden></a>
+      <button id="release-close" type="button" aria-label="关闭发布状态">×</button>
     </div>
     <div class="editor-fields">
       <label class="sr-only" for="article-title">标题</label>
@@ -89,12 +95,14 @@
 <dialog id="github-dialog" class="studio-dialog" aria-labelledby="github-title">
   <form method="dialog"><button class="dialog-close" aria-label="关闭">×</button></form>
   <h2 id="github-title">连接 GitHub</h2>
-  <p class="small muted">只需为 wrp-wrp/wrp-wrp.github.io 授予 Contents 读写权限。令牌仅在当前页面内存中使用。</p>
-  <form id="github-form">
-    <label>访问令牌<input id="github-token" type="password" autocomplete="off" required></label>
+  <p class="small muted">创建细粒度令牌时选「Only select repositories」，只勾选 wrp-wrp.github.io，授予 Contents 读写权限。写作台只在当前页面使用令牌。</p>
+  <p class="deploy-note" id="publish-hint" hidden></p>
+  <form id="github-form" method="dialog">
+    <input type="hidden" name="username" autocomplete="username" value="wrp-wrp">
+    <label>访问令牌<input id="github-token" name="token" type="password" autocomplete="current-password" required spellcheck="false"></label>
     <label>分支<input id="github-branch" value="master" maxlength="120" required></label>
     <div class="dialog-buttons">
-      <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">创建令牌</a>
+      <a href="https://github.com/settings/personal-access-tokens/new?name=Blog+Studio&amp;target_name=wrp-wrp&amp;contents=write" target="_blank" rel="noopener noreferrer">创建专用令牌</a>
       <button class="button" type="submit">验证连接</button>
     </div>
   </form>
@@ -122,10 +130,14 @@
   </form>
   <p id="existing-status" class="form-status" role="status"></p>
 </dialog>
+<dialog id="sending" class="studio-dialog" aria-labelledby="sending-title">
+  <h2 id="sending-title">正在发布</h2>
+  <p role="status">正在核对仓库版本并提交，请稍候…</p>
+</dialog>
 <dialog id="publish-dialog" class="studio-dialog" aria-labelledby="publish-title">
   <form method="dialog"><button class="dialog-close" aria-label="关闭">×</button></form>
-  <h2 id="publish-title">提交到 GitHub</h2>
-  <p class="small">这是公开仓库，仓库草稿也能被他人查看。</p>
+  <h2 id="publish-title">协作与仓库草稿</h2>
+  <p class="small">仓库是公开的，所有分支的草稿也能被他人查看。个人草稿请保存在浏览器中。</p>
   {{ if not (fileExists ".github/workflows/hugo.yml") }}<p class="deploy-note">自动部署已暂停。提交后只更新仓库，线上页面保持原样。</p>{{ end }}
   <label class="checkbox-field"><input type="checkbox" id="review-mode">新建协作分支，稍后发起合并请求</label>
   <p id="publish-target" class="small muted"></p>

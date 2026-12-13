@@ -202,6 +202,7 @@
     persist();
   }
   function select(id) {
+    if (active?.id !== id) clearRelease();
     active = docs.find((d) => d.id === id);
     $('article-body').scrollTop = 0;
     document.querySelector('.preview-pane').scrollTop = 0;
@@ -413,45 +414,60 @@
       toast('删除失败，草稿仍保留。');
     }
   };
-  function connectThen(action = null) {
+  let connectionId = 0;
+  function connectThen(action = null, publishing = false) {
+    connectionId++;
     connectionAction = action;
+    $('github-branch').readOnly = publishing;
+    $('github-branch').value = publishing ? 'master' : token ? branch : active.gitBranch || 'master';
+    $('publish-hint').hidden = !publishing;
+    $('publish-hint').textContent = publishing ? '连接后将立即公开发布《' + active.title + '》。' : '';
+    $('github-form').querySelector('[type=submit]').textContent = publishing ? '连接并发布' : '验证连接';
+    $('github-status').textContent = token ? '已连接 ' + branch + '。刷新页面后需重新连接。' : '';
     $('github-dialog').showModal();
   }
   $('github-open').onclick = () => connectThen();
   $('github-dialog').addEventListener('close', () => {
     $('github-token').value = '';
+    connectionAction = null;
+    connectionId++;
+    $('github-form').querySelector('[type=submit]').disabled = false;
   });
   $('github-form').onsubmit = async (e) => {
     e.preventDefault();
     const button = e.target.querySelector('[type=submit]');
+    const request = ++connectionId;
+    const current = () => $('github-dialog').open && request === connectionId;
     button.disabled = true;
     $('github-status').textContent = '正在验证…';
     try {
       const candidate = $('github-token').value.trim(),
         target = $('github-branch').value.trim();
+      if (!candidate) throw new Error('请填写访问令牌。');
       C.checkBranch(target);
       const info = await C.github(candidate, '');
+      if (!current()) return;
       if (!info.permissions?.push) throw new Error('此账户没有该仓库的写入权限。');
       await C.github(candidate, 'branches/' + encodeURIComponent(target));
+      if (!current()) return;
       token = candidate;
       branch = target;
       $('github-token').value = '';
       $('github-open').querySelector('span').textContent = '已连接 · ' + branch;
-      $('github-status').textContent = '已连接 ' + C.repo + ' · ' + branch + '。刷新页面后需要重新连接。';
       $('disconnect-github').hidden = false;
       const action = connectionAction;
-      connectionAction = null;
-      if (action) {
-        $('github-dialog').close();
-        await action();
-      }
+      $('github-dialog').close();
+      if (action) await action();
+      else toast('已连接 GitHub · ' + branch);
     } catch (e) {
-      $('github-status').textContent = failure(e);
+      if (current()) $('github-status').textContent = failure(e);
     } finally {
-      button.disabled = false;
+      if (current()) button.disabled = false;
     }
   };
   $('disconnect-github').onclick = () => {
+    connectionId++;
+    $('github-form').querySelector('[type=submit]').disabled = false;
     token = '';
     $('github-token').value = '';
     branch = 'master';
@@ -586,6 +602,86 @@
     }
   };
 
+  let releaseId = 0;
+  function clearRelease() {
+    releaseId++;
+    $('release').hidden = true;
+  }
+  $('release-close').onclick = clearRelease;
+  function releaseMessage(message, href, label, error = false) {
+    $('release').dataset.state = error ? 'error' : 'normal';
+    $('release-status').textContent = message;
+    const link = $('release-link');
+    link.hidden = !href;
+    link.href = href || '';
+    link.textContent = label || '';
+    $('release').hidden = false;
+  }
+  async function watchRelease(title, hash, commit) {
+    const id = ++releaseId;
+    const actions = 'https://github.com/' + C.repo + '/actions/workflows/hugo.yml?query=branch%3Amaster';
+    const name = '《' + title + '》';
+    releaseMessage(name + '已提交，正在更新博客…', actions, '查看部署进度');
+    for (let count = 0; count < 24; count++) {
+      await new Promise((resolve) => setTimeout(resolve, 8000));
+      if (id !== releaseId) return;
+      // A temporary network or CDN failure should not trigger another commit.
+      const url = await C.liveArticle(hash).catch(() => null);
+      if (id !== releaseId) return;
+      if (url) {
+        releaseMessage(name + '已上线', url, '查看文章');
+        return;
+      }
+      if (count === 4 || count === 12 || count === 23) {
+        const runs = await C.github(
+          '',
+          'actions/workflows/hugo.yml/runs?branch=master&head_sha=' + commit.sha
+        ).catch(() => null);
+        if (id !== releaseId) return;
+        const run = runs?.workflow_runs?.[0];
+        if (run?.conclusion === 'failure') {
+          releaseMessage(name + '已提交，但部署失败。请查看构建日志。', run.html_url, '查看详情', true);
+          return;
+        }
+      }
+    }
+    releaseMessage(name + '已提交，暂未确认上线。请查看部署进度，无需重复提交。', actions, '查看部署进度');
+  }
+  async function submitPost(draft, live) {
+    const tracked = live && branch === 'master' && !draft.hidden;
+    const hash = tracked ? await C.revisionHash(C.serialize(draft, false)) : null;
+    const result = await C.publish(token, branch, draft, live);
+    Object.assign(draft, {
+      modified: false,
+      gitSha: result.content.sha,
+      gitBranch: branch,
+      gitPath: draft.slug,
+      wasDraft: !live,
+    });
+    unsaved = true;
+    persist();
+    $('article-slug').readOnly = !!(active.gitSha || active.diskHash);
+    if (tracked) watchRelease(draft.title, hash, result.commit);
+    return result;
+  }
+  $('sending').addEventListener('cancel', (event) => event.preventDefault());
+  async function quickPublish() {
+    const draft = active;
+    if (!persist() || draft !== active) return;
+    clearRelease();
+    try {
+      C.validateRelease(draft, branch);
+      if (!token) return connectThen(quickPublish, true);
+      $('sending').showModal();
+      await submitPost(draft, true);
+    } catch (error) {
+      releaseMessage(failure(error), null, null, true);
+    } finally {
+      if ($('sending').open) $('sending').close();
+    }
+  }
+  $('publish-now').onclick = quickPublish;
+
   function openPublish() {
     if (!persist()) return;
     try {
@@ -595,7 +691,6 @@
       return;
     }
     if (!token) {
-      if (active.gitBranch) $('github-branch').value = active.gitBranch;
       return connectThen(openPublish);
     }
     if (active.gitSha && active.gitBranch !== branch) {
@@ -650,18 +745,8 @@
         $('review-mode').checked = false;
         $('review-mode').parentElement.hidden = true;
       }
-      const result = await C.publish(token, branch, draft, isPublic);
-      draft.modified = false;
-      Object.assign(draft, {
-        gitSha: result.content.sha,
-        gitBranch: branch,
-        gitPath: draft.slug,
-        wasDraft: !isPublic,
-      });
-      unsaved = true;
-      persist();
-      $('article-slug').readOnly = true;
-      status.textContent = isPublic ? '已提交到 GitHub，网站更新取决于部署状态。' : '已提交为仓库草稿。';
+      const result = await submitPost(draft, isPublic);
+      status.textContent = isPublic ? '已提交，博客将自动构建。' : '已提交为仓库草稿。';
       $('commit-link').href = result.commit.html_url;
       $('commit-link').hidden = false;
       if (branch !== 'master') {
@@ -734,7 +819,7 @@
     $('save-status').textContent = '本地存储不可用，请导出备份';
   }
   returnFromSite();
-  if (window.showDirectoryPicker) {
+  if (window.showDirectoryPicker && ['127.0.0.1', 'localhost'].includes(location.hostname)) {
     let folder = null,
       writing = false;
     const dialog = $('disk-dialog'),

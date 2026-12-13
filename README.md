@@ -1,8 +1,8 @@
 # wrp-wrp.github.io
 
-> **自动部署已暂停（2026-11-15）**：博客工作流已移至 `.github/disabled-workflows/`，推送文章和 CMS 提交只会保存到仓库，不会更新线上网站。现有网站保留上一次成功部署的版本。恢复说明见 [停用工作流说明](.github/disabled-workflows/README.md)。
+用浏览器直接打开[线上写作室](https://wrp-wrp.github.io/studio/)即可写文章。连接 GitHub 后，点「发布」会提交到 master 并触发网站更新。[首次使用说明](QUICKSTART.md#在线写作) · [部署进度](https://github.com/wrp-wrp/wrp-wrp.github.io/actions/workflows/hugo.yml)
 
-## 日常使用
+## 本机预览与页面设置
 
 Windows 双击 [start-writing.cmd](start-writing.cmd) 直达[写作室](http://127.0.0.1:1313/studio/)，双击 [start-blog.cmd](start-blog.cmd) 打开[首页](http://127.0.0.1:1313/)。两个入口共用一个预览。首次启动保留命令窗口，写完按 Ctrl+C 即可停止。启动器使用 Node.js 24 和 Hugo Extended 0.152.2，无需安装 npm 依赖。
 
@@ -16,7 +16,7 @@ hugo server --bind 127.0.0.1 --port 1313 --baseURL http://127.0.0.1:1313/ --disa
 
 写作室内预览随输入更新，写回本机文件后刷新博客页即可。浏览器草稿跟随当前网址，固定用 127.0.0.1 和同一端口，换设备前导出备份。
 
-线上地址为 <https://wrp-wrp.github.io/>。本地改版合并并部署后，线上才会出现写作室。
+线上地址为 <https://wrp-wrp.github.io/>。
 
 ## 文档导航
 

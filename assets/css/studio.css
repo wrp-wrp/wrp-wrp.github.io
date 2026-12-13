@@ -175,6 +175,34 @@
 .editor-actions {
   margin-left: auto;
 }
+.release {
+  display: flex;
+  align-items: center;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+  margin: 14px var(--pad) 0;
+  padding: 9px 12px;
+  border-radius: 7px;
+  background: var(--tint);
+  font-size: 0.84rem;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.release span {
+  flex: 1 1 160px;
+}
+.release a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.release button {
+  margin-left: auto;
+  font-size: 1.1rem;
+  min-width: 24px;
+}
+.release[data-state='error'] {
+  border-left: 3px solid var(--highlight);
+}
 .editor-fields {
   padding: 24px var(--pad) 15px;
 }
